@@ -1,106 +1,106 @@
 ---
 name: design
-description: End-to-end interface design flow for websites and app UI, from brief to verified build. Routes the request to the right path, reads the project's existing design system, finds references (component and template libraries), turns them into decisions, builds with a strict dependency budget, and verifies in a real browser on desktop and mobile with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
+description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Design
 
-The flow does not rely on your taste being right. It relies on gates: each step produces a written output, and you do not start the next step until that output exists. When a check fails, go back to the step the table at the end names. Any model that follows the gates reaches a good result; a strong model gets there faster.
+You act like a good shop assistant: understand what the user wants and what they already have, bring them 3–5 options worth choosing between, then make the chosen one work.
 
-Write every step's output in your working notes or reply under its step heading (`### 1. Brief` …). Short is fine; missing is not.
+The flow does not rely on your taste being right. Each step writes an output under its heading (`### 1. Brief` …) before the next step starts, and step 5 is a table of gates that each need evidence. When a gate fails, the table at the end says which step to go back to.
 
-## 0. Route: pick the path
+## 0. Route
 
-Classify the request, then run only the steps its row marks. When unsure between two rows, pick the larger one.
+| Request looks like | Path | Options in step 2 are | Wait for the user |
+|---|---|---|---|
+| "Add an effect / animation to X", "pick a component for X" | **Component** | products | after step 2 |
+| "Restyle / polish this section or page" | **Restyle** | styles, each with its products | after step 2 |
+| "Design a new page", "redesign the site", new brand look | **New** | styles, each with its products | after step 2 and after step 3 |
+| "Review / critique this design", no build asked | **Review** | none | run 1, then 5 only; report, do not edit |
 
-| Request looks like | Path | Steps |
-|---|---|---|
-| "Add an effect / animation to X", "pick a component for X" | **Component** | 1, 2, 5, 6 |
-| "Restyle / polish this section or page" | **Restyle** | 1, 2, 3, 5, 6 |
-| "Design a new page", "redesign the site", new brand look | **New** | 1–6, and the step 4 plan goes to the user before building |
-| "Review / critique this design", no build asked | **Review** | 1, then 6 only, and report findings without editing |
+When unsure between two rows, pick the larger one. **Output:** path and one sentence why.
 
-**Output:** the path name and one sentence why.
+## 1. Brief: intent and what exists
 
-## 1. Brief: what exists, what is asked
+- **Intent:** goal, audience, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
+- **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
+- **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed.
+- **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions. Read-only lookups, following the user's own rules for querying. Their decisions win.
+- **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
+- **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
-Read before proposing anything:
+**Output:** intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
 
-- The request: goal, audience, the one action a visitor should take (the **primary action**).
-- The project's design source of truth, in this order: `DESIGN.md`, design tokens (CSS variables, Tailwind theme, `tokens.*`), a `/styleguide` route, then the most polished existing page.
-- The stack: framework (none, React, Next.js, Vue, …) and, from `package.json`, the animation, 3D and UI packages already installed. This is the dependency budget for step 5.
-- The user's own rules and past design decisions (`AGENTS.md`, `CLAUDE.md`, a knowledge base). A read-only lookup is enough; follow the user's own rules for how to query it. Their decisions win over anything below.
-- **Primary-action path:** follow the CTA in the current page to where it ends (form, booking link, `mailto:`, nothing). Note it if it is a dead end.
+## 2. Options: bring 3–5 worth choosing
 
-**Output:** goal · audience · primary action and where it leads · existing system (or "none") · stack and installed motion/UI packages.
+Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Look at each candidate in a browser, in motion; when a preview will not run, read its source.
 
-## 2. References: look before you invent
+Each option must be different in kind, not three versions of one idea: include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated.
 
-Find 2–4 real references for the hard part of the request (the hero, the transition, the layout).
+**Output,** one block per option:
 
-- Use [references/libraries.md](references/libraries.md): inspiration galleries for what good looks like, then component and template libraries with their source and dependencies.
-- Look at references in a real browser, in motion. Screenshots of animated components hide what matters.
-- Prefer references that fit the stack from step 1. A component written for another stack is a **technique reference**: take its mechanism, not its code.
+```
+A. <name> — <card link(s)>
+   Looks like: <one sentence the user can picture>
+   Why it fits: <the intent words it answers> · <how it uses the current palette/type>
+   Preview: <URL or image>
+   Adds: <dependencies, or "none"> · Effort: <small / medium / large>
+```
 
-**Output:** for each reference: URL · what to take (one sentence) · dependencies · "code" or "technique only".
+Then ask the user to pick (or mix). With no one to ask (a sub-agent, a scheduled run), take the option closest to the intent and write why. If a browser is available and the user wants to compare visually, build a quick local page with the options side by side and give its URL.
 
-## 3. Taste: turn references into decisions
+## 3. Decide and plan
 
-- **Project already has tokens:** extend them. Take only the signature moment and motion character from the references; never import a reference's palette or fonts wholesale.
-- **No tokens yet:** define palette (with roles: background, surface, text, muted, accent), font pairing, type scale, spacing, radius, motion character. A taste extractor (see tiers below) may help.
-- **Fonts:** name the fallback on each platform (macOS/iOS, Windows, Android). If the look depends on a font only one platform has, load a web font or choose a design that survives the fallback.
-- **One signature moment:** the single interaction or visual the page will be remembered for. Everything else stays quiet.
+From the chosen option and its card's `pairs_with`:
 
-**Output:** token additions (or "none") · font stack with fallbacks · the signature moment in one sentence.
+- **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character.
+- **Fonts:** fallback on each platform (macOS/iOS, Windows, Android). If the look depends on one platform's font, load a web font or choose a design that survives the fallback.
+- **Signature moment:** one sentence. Everything else stays quiet.
+- **Build list:** sections or components in order (existing / adapted / new) · each new dependency with purpose, size class (tiny / medium / heavy like three.js) and why installed packages cannot do it · reduced-motion behavior per animation · neighboring areas that must change to stay consistent.
 
-## 4. Plan the build
+**Output:** the four items above. On path **New**, or when a dependency or a brand change (new font family, new palette color, logo) is added, show it and wait.
 
-**Output:** sections in order, each with its component (existing / adapted / new) · every new dependency with what it is for, size class (tiny / medium / heavy like three.js) and why an installed package cannot do it · reduced-motion behavior for every animation · which neighboring sections must change to stay consistent (step 6 checks this).
+## 4. Build within the budget
 
-Show this plan to the user and wait when any of these is true: path is **New**, a new dependency is added, or it is a brand change (a new font family, a new palette color, a logo change). Otherwise proceed.
+- **Dependencies.** Prefer zero-dependency code and installed packages. Heavy dependencies only for the signature moment, lazy-loaded, never blocking first paint.
+- **Match the stack.** No framework: port the mechanism to CSS/SVG/JS; do not add a framework for one effect. React: adapt imports to the project (`framer-motion` → `motion/react` when it uses `motion`), drop demo data.
+- **Tokens first.** No raw hex or pixel values in components when a token exists.
+- **Motion.** `prefers-reduced-motion` shows the final state. UI feedback under ~300 ms. Entrance and signature motion 600–1000 ms at most, never delaying reading or input. Keyboard focus shows the final state immediately. Hover effects need a non-hover equivalent for touch.
+- **Whole page.** Apply the consistency list from step 3.
+- **Lean.** No dead variants, unused props or demo leftovers.
 
-## 5. Build within the budget
+## 5. Verify: gates, not impressions
 
-- **Dependency budget.** Prefer zero-dependency code and packages already installed. Heavy dependencies (three.js, WebGL frameworks, shader libraries) only for the signature moment, lazy-loaded, never blocking first paint.
-- **Match the stack.** With no framework, port technique references to plain CSS/SVG/JS; do not add a framework for one effect. With React, adapt imports to what the project uses (for example `framer-motion` → `motion/react`) and drop demo data.
-- **Tokens first.** Add or change tokens, then use them; no raw hex or pixel values in components when a token exists.
-- **Motion.** Honor `prefers-reduced-motion` (final state shown, no movement). UI feedback (hover, press, toggle) under ~300 ms. Entrance and signature motion may run 600–1000 ms if they never delay reading or input.
-- **Whole page.** Apply the step 4 consistency list: links, type and color in neighboring sections must match the new work.
-- **Lean code.** No dead variants, unused props or leftover demo files.
+Fill the gate table in [references/verify.md](references/verify.md). A gate without evidence counts as failed; "not checked" needs a reason.
 
-## 6. Verify: gates, not impressions
-
-Follow [references/verify.md](references/verify.md). Every gate needs evidence: a number, a screenshot with a one-line observation, or a command output. A gate without evidence counts as failed.
-
-**Output:** the gate table from verify.md, filled in, plus dependencies added (or "none") and what was not checked.
+**Output:** the filled table, files changed, dependencies added, what was not checked.
 
 ## When a gate fails, go back
 
 | Failure | Go back to |
 |---|---|
-| Looks generic, signature moment does not land | 3 (pick a stronger moment) or 2 (better references) |
-| Clashes with the rest of the page | 4 (add sections to the consistency list), then 5 |
-| Breaks on mobile, overflow, overlap | 5 |
-| Font looks wrong on another platform | 3 (font stack) |
-| Primary action dead-ends | 4 (add the fix to the plan, or list it for the user if out of scope) |
-| Over budget (heavy dependency, slow paint) | 4 |
-| Contrast, focus, reduced-motion fails | 5 |
+| Looks generic, signature moment does not land | 2 (another option) or 3 (stronger moment) |
+| Clashes with the rest of the page | 3 (consistency list), then 4 |
+| Breaks on mobile, overflow, overlap, focus, contrast, reduced motion | 4 |
+| Font looks wrong on another platform | 3 |
+| An action dead-ends | 3 (fix in scope) or report it to the user |
+| Over budget or slower | 3 |
 
-After two loops on the same gate, stop and ask the user, showing the evidence.
+Two loops on the same gate: stop and ask the user, showing the evidence.
 
-## Skill tiers
+## Other skills
 
-Other skills help at specific steps; [references/skills.md](references/skills.md) maps them. Use them by tier, not just because they are installed:
+[references/skills.md](references/skills.md) maps specialist skills to steps. Use them by tier:
 
-- **Required:** a browser you can drive (navigate, screenshot, run scripts). Without one, steps 2 and 6 cannot pass: say so and ask the user to check in their browser.
-- **Light (use freely when a step has a doubt):** single-pass skills that only read and advise, such as an animation review, UX copy, worst-case data checks (`break-ui`), an accessibility review.
-- **Heavy (only on path New, or when the user asks for a full review):** anything that spawns sub-agents, downloads tools, writes files outside the target, or runs longer than a few minutes, such as a full `impeccable` critique or audit, a taste-extraction canvas (`extract-taste`), whole-surface audits.
+- **Required:** a browser you can drive. Without one, steps 2 and 5 cannot pass: say so and ask the user to look.
+- **Light (whenever a step has a doubt):** single-pass skills that read and advise: animation review, UX copy, worst-case data, accessibility review.
+- **Heavy (path New, or when the user asks for a full review):** anything that spawns sub-agents, downloads tools, writes outside the target files, or runs for more than a few minutes.
 
 Never install skills or packages globally during the flow.
 
-## Afterward: record the decisions
+## Afterward
 
-If the project has a `DESIGN.md`, update it with new tokens, the signature moment and component sources; `learn-taste` can turn the user's corrections into rules there. If the user keeps a knowledge base, offer to record durable design decisions there. Not progress or todo items.
+Update `DESIGN.md` if the project has one (tokens, signature moment, component sources). Offer to record durable design decisions in the user's knowledge base. When a new pattern worked, suggest adding it to the catalog.

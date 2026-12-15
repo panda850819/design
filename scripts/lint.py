@@ -4,7 +4,7 @@
 Checks:
   1. SKILL.md frontmatter: name, description (<= 1024 chars), metadata.version (semver).
   2. Every relative Markdown link and image resolves to a file in the repo.
-  3. Catalog cards (catalog/**/*.md except README.md) have the required fields,
+  3. Catalog cards (catalog/styles/*.md, catalog/products/*.md) have the required fields,
      a known kind, an ISO `checked` date, and `pairs_with` entries that exist.
   4. No tracking parameters in URLs (ref=, via=, utm_*).
   5. No absolute local paths (/Users/, /home/, /private/, C:\\).
@@ -87,9 +87,8 @@ for path in md_files:
 # 3. Catalog cards
 cards = {}
 catalog = ROOT / "catalog"
-for path in sorted(catalog.rglob("*.md")) if catalog.exists() else []:
-    if path.name == "README.md":
-        continue
+card_paths = sorted(p for d in ("styles", "products") for p in (catalog / d).glob("*.md"))
+for path in card_paths:
     fm = frontmatter(path.read_text(encoding="utf-8"))
     if fm is None:
         report(path, "catalog card without frontmatter")
@@ -101,6 +100,9 @@ for path in sorted(catalog.rglob("*.md")) if catalog.exists() else []:
         report(path, f"kind must be one of {CARD_KINDS}")
     if fm.get("checked") and not ISO_DATE.match(fm["checked"]):
         report(path, "checked must be YYYY-MM-DD")
+    if fm.get("source") and not fm["source"].startswith("http"):
+        if not (path.parent / fm["source"]).exists():
+            report(path, f"source path not found: {fm['source']}")
     if fm.get("preview") and not fm["preview"].startswith("http"):
         if not (path.parent / fm["preview"]).exists():
             report(path, f"preview image not found: {fm['preview']}")

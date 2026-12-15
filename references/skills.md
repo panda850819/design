@@ -14,21 +14,21 @@ Both packs are MIT. Checked 2026-12-15.
 | Step | Skill | Use it for |
 |---|---|---|
 | 1. Brief | `create-design-md` (ibelick) | The project has no `DESIGN.md`: document its existing tokens and conventions first |
-| 2. References | `pick-ui-library` (emil) | Choosing a trusted library for a primitive (toast, dialog, drawer) instead of hand-rolling or installing an abandoned package |
-| 2. References | `component-canvas`, `create-canvas` (ibelick) | Comparing several references or component variants side by side |
-| 3. Taste | `extract-taste`, then `refine-taste` (ibelick) | Turning the strongest reference into a canvas of palette, fonts, type scale and key elements; refining it toward the original |
-| 3. Taste | `animation-vocabulary` (emil) | Naming the motion you want precisely before building it |
-| 4. Plan | `prototype` (emil) | Several directions for one UI piece, compared through a switcher |
-| 4. Plan | `find-animation-opportunities`, `remove-animations` (emil) | Deciding what should move, and what should not |
-| 5. Build | `emil-design-eng`, `animate` (emil) | Building motion with the right easing, duration and properties |
-| 5. Build | `choreograph` (emil) | Several elements animating together: lead, follow, parallel, still |
-| 5. Build | `gestures`, `mobile-native` (emil); `animate-expo` for React Native | Drag, swipe and sheets; making a web app feel native on phones |
-| 5. Build | `baseline-ui` (ibelick) | Cleaning spacing, hierarchy, typography and layout |
-| 6. Verify | `review-animations`, `interrupt-ui` (emil) | Strict review of motion; interrupting every animation halfway |
-| 6. Verify | `break-ui` (emil) | Worst-case data: long names, huge counts, empty lists |
-| 6. Verify | `fix-layout-shift` (emil) | Layout shift on slow connections, mobile and desktop |
-| 6. Verify | `fixing-accessibility`, `fixing-motion-performance` (ibelick); `animation-performance` (emil) | Accessibility issues; dropped frames and jank |
-| 6. Verify | `improve-ui` (ibelick), `improve-animations` (emil) | Whole-surface audits that produce implementation plans |
+| 2. Options | `pick-ui-library` (emil) | Choosing a trusted library for a primitive (toast, dialog, drawer) instead of hand-rolling or installing an abandoned package |
+| 2. Options | `component-canvas`, `create-canvas` (ibelick) | Comparing several references or component variants side by side |
+| 3. Decide | `extract-taste`, then `refine-taste` (ibelick) | Turning the strongest reference into a canvas of palette, fonts, type scale and key elements; refining it toward the original |
+| 3. Decide | `animation-vocabulary` (emil) | Naming the motion you want precisely before building it |
+| 3. Decide | `prototype` (emil) | Several directions for one UI piece, compared through a switcher |
+| 3. Decide | `find-animation-opportunities`, `remove-animations` (emil) | Deciding what should move, and what should not |
+| 4. Build | `emil-design-eng`, `animate` (emil) | Building motion with the right easing, duration and properties |
+| 4. Build | `choreograph` (emil) | Several elements animating together: lead, follow, parallel, still |
+| 4. Build | `gestures`, `mobile-native` (emil); `animate-expo` for React Native | Drag, swipe and sheets; making a web app feel native on phones |
+| 4. Build | `baseline-ui` (ibelick) | Cleaning spacing, hierarchy, typography and layout |
+| 5. Verify | `review-animations`, `interrupt-ui` (emil) | Strict review of motion; interrupting every animation halfway |
+| 5. Verify | `break-ui` (emil) | Worst-case data: long names, huge counts, empty lists |
+| 5. Verify | `fix-layout-shift` (emil) | Layout shift on slow connections, mobile and desktop |
+| 5. Verify | `fixing-accessibility`, `fixing-motion-performance` (ibelick); `animation-performance` (emil) | Accessibility issues; dropped frames and jank |
+| 5. Verify | `improve-ui` (ibelick), `improve-animations` (emil) | Whole-surface audits that produce implementation plans |
 | Afterward | `learn-taste` (emil) | Turning the user's design corrections from the session into rules in `DESIGN.md` |
 | Presenting | `device-frames`, `photographing-software`, `filming-software` (ibelick) | Screenshots and films of the result in device frames |
 
@@ -41,13 +41,13 @@ Routers, when unsure which to use: `ui-skills-root` (ibelick) and `ask-emil` (em
 | Step | Command | Use it for |
 |---|---|---|
 | 1. Brief | `init`, `document` | Capture product context in `PRODUCT.md`; generate `DESIGN.md` from existing code |
-| 3. Taste | `extract` | Pull reusable tokens and components into the design system |
-| 4. Plan | `shape` | Plan UX and UI before writing code |
-| 4. Plan | `generate`, `live` | Variants of one element to choose from in the browser |
-| 5. Build | `typeset`, `layout`, `colorize`, `animate`, `delight`, `bolder`, `quieter`, `overdrive` | Targeted passes on type, spacing, color, motion, personality, intensity |
-| 5. Build | `clarify`, `onboard`, `adapt` | UX copy; first-run and empty states; other devices and screen sizes |
-| 6. Verify | `critique`, `audit` | Heuristic UX review; technical checks (accessibility, performance, responsive) |
-| 6. Verify | `polish`, `harden`, `optimize`, `distill` | Final pass; errors, i18n and edge cases; UI performance; removing complexity |
+| 3. Decide | `extract` | Pull reusable tokens and components into the design system |
+| 3. Decide | `shape` | Plan UX and UI before writing code |
+| 3. Decide | `generate`, `live` | Variants of one element to choose from in the browser |
+| 4. Build | `typeset`, `layout`, `colorize`, `animate`, `delight`, `bolder`, `quieter`, `overdrive` | Targeted passes on type, spacing, color, motion, personality, intensity |
+| 4. Build | `clarify`, `onboard`, `adapt` | UX copy; first-run and empty states; other devices and screen sizes |
+| 5. Verify | `critique`, `audit` | Heuristic UX review; technical checks (accessibility, performance, responsive) |
+| 5. Verify | `polish`, `harden`, `optimize`, `distill` | Final pass; errors, i18n and edge cases; UI performance; removing complexity |
 
 ## Anthropic `design` plugin
 
@@ -57,8 +57,8 @@ Routers, when unsure which to use: `ui-skills-root` (ibelick) and `ask-emil` (em
 |---|---|---|
 | 1. Brief | `user-research`, `research-synthesis` | Planning research; turning interviews, surveys and tickets into insights |
 | 1. Brief | `design-system` | Auditing or documenting an existing system: naming, hard-coded values |
-| 5. Build | `ux-copy` | Microcopy, error messages, empty states, CTAs |
-| 6. Verify | `design-critique`, `accessibility-review` | Structured feedback on usability and hierarchy; a WCAG 2.1 AA audit |
+| 4. Build | `ux-copy` | Microcopy, error messages, empty states, CTAs |
+| 5. Verify | `design-critique`, `accessibility-review` | Structured feedback on usability and hierarchy; a WCAG 2.1 AA audit |
 | Afterward | `design-handoff` | A developer spec: layout, tokens, component props, interactions |
 
 ## Around the flow

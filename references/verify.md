@@ -16,7 +16,7 @@ Copy this table into your output and fill every row.
 |---|---|---|
 | Desktop look | Screenshot 1440 × 900, full page scrolled | path + one-line observation |
 | Mobile look | Screenshot 390 × 844, full page scrolled | path + one-line observation |
-| Signature moment | Trigger it (load, hover, scroll, click); capture mid-motion and end state on both sizes | paths + does it land, does it collide with neighbors |
+| Signature moment | Trigger it (load, hover, scroll, click); capture mid-motion and end state on both sizes. Scroll-driven motion: set scroll positions for start, middle and end | paths + does it land, does it collide with neighbors |
 | Whole-page consistency | Compare the changed area with the sections above and below: fonts, colors, link styles, spacing | list of mismatches (or "none") |
 | Primary action | Click the CTA; follow it to the end | where it lands; dead end = fail |
 | Overflow | `document.documentElement.scrollWidth` equals viewport width at both sizes | the two numbers |
@@ -26,7 +26,9 @@ Copy this table into your output and fill every row.
 | Console | No errors or hydration warnings on load and after the signature moment | count of errors |
 | Font fallback | Override the display font with the fallback another platform would use (for example force the generic `serif`) and screenshot | path + does the design survive |
 | Weight | Dependencies added; heavy ones lazy-loaded and off first paint | list (or "none") |
-| References | Put the result next to the step 2 references | one thing that matches, one that does not, and why |
+| Performance (when the user named it) | Before and after: CLS and LCP from `PerformanceObserver` (`layout-shift`, `largest-contentful-paint`) on the same page and viewport | the four numbers |
+| Touch | Emulate a touch device (`Emulation.setEmulatedMedia` with `hover: none`, or a real phone) | non-hover state screenshot + observation |
+| References | Put the result next to the chosen option's references from step 2 | one thing that matches, one that does not, and why |
 
 Every screenshot needs its one-line observation. A saved screenshot nobody looked at does not count.
 
