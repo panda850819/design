@@ -1,31 +1,35 @@
 # Verify a design change
 
-Done means seen working in a browser, not "the build passes".
+Done means every gate below has evidence. A gate with no evidence is a failed gate, not a skipped one; if you truly cannot run it, write "not checked" and why.
 
-## 1. Run it
+## Setup
 
-Start the dev server (or the production build when performance matters) and note the URL.
+1. Run the app (dev server, or the production build when weight matters) and note the URL.
+2. Use a browser you can drive. Set the viewport explicitly before **each** capture (for example CDP `Emulation.setDeviceMetricsOverride`); some tools reset it between runs.
+3. Some automation browsers hide console messages by default; enable them before loading the page (for example CDP `Runtime.enable`, after disabling any automation-stealth mode the tool documents).
 
-## 2. Look at it
+## Gates
 
-Use a browser automation tool if one is installed; otherwise ask the user to look.
+Copy this table into your output and fill every row.
 
-- Screenshot the changed page at **1440 × 900** and **390 × 844**. Look at the screenshots; do not only save them.
-- Scroll the full page at both sizes: overflow, clipped text, overlapping layers and jumpy layout show up here.
-- Trigger the signature moment (hover, scroll, click) and confirm it reads as intended.
+| Gate | How | Evidence |
+|---|---|---|
+| Desktop look | Screenshot 1440 × 900, full page scrolled | path + one-line observation |
+| Mobile look | Screenshot 390 × 844, full page scrolled | path + one-line observation |
+| Signature moment | Trigger it (load, hover, scroll, click); capture mid-motion and end state on both sizes | paths + does it land, does it collide with neighbors |
+| Whole-page consistency | Compare the changed area with the sections above and below: fonts, colors, link styles, spacing | list of mismatches (or "none") |
+| Primary action | Click the CTA; follow it to the end | where it lands; dead end = fail |
+| Overflow | `document.documentElement.scrollWidth` equals viewport width at both sizes | the two numbers |
+| Reduced motion | Emulate `prefers-reduced-motion: reduce`; reload | `document.getAnimations().length` and a screenshot of the final state |
+| Contrast | Body text ≥ 4.5:1, large text and UI ≥ 3:1, against the real background | the ratios |
+| Keyboard | Tab through; every interactive element reachable with a visible focus ring | order + screenshot of one focus state |
+| Console | No errors or hydration warnings on load and after the signature moment | count of errors |
+| Font fallback | Override the display font with the fallback another platform would use (for example force the generic `serif`) and screenshot | path + does the design survive |
+| Weight | Dependencies added; heavy ones lazy-loaded and off first paint | list (or "none") |
+| References | Put the result next to the step 2 references | one thing that matches, one that does not, and why |
 
-## 3. Check the basics
+Every screenshot needs its one-line observation. A saved screenshot nobody looked at does not count.
 
-- **Reduced motion:** emulate `prefers-reduced-motion: reduce` (for example CDP `Emulation.setEmulatedMedia` with `prefers-reduced-motion`) and confirm animations stop or simplify and content is still reachable.
-- **Contrast:** body text ≥ 4.5:1, large text and UI ≥ 3:1 against their real background.
-- **Keyboard:** Tab through the page; every interactive element is reachable with a visible focus ring.
-- **Console:** no errors or hydration warnings.
-- **Weight:** list dependencies added; heavy ones must be lazy-loaded and off the first paint.
+## Report
 
-## 4. Compare
-
-Put the result next to the references from step 2. Name one thing that matches and one that does not, and fix or explain the gap.
-
-## 5. Report
-
-Give the user: the screenshots, what changed, dependencies added (or "none"), checks run with results, and what was not checked.
+Give the user: the filled gate table, what changed (files), dependencies added (or "none"), screenshot paths, and what was not checked.

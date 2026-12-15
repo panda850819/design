@@ -29,7 +29,7 @@ Dependencies as read from the registry on 2026-12-15:
 | Image / WebGL | Dithered Logo (none), Image Ripple Effect (three, @react-three/fiber, @react-three/drei), Liquid Glass Carousel (gsap, three), Image Trail, Infinite Image Field |
 | Cards / widgets | Case Study Flip Stack (framer-motion), GitHub Calendar (framer-motion), Lens Clock (framer-motion), Magnetic Dock (framer-motion; ~79 KB of embedded icons), Music Player, Newsletter Bookshelf |
 
-Notes: components import `framer-motion`; in projects on the renamed `motion` package, change imports to `motion/react`. Its "Blocks" section was not yet released on 2026-12-15.
+Notes: registry `dependencies` omit what the shared `cn` helper (`@/lib/utils`) pulls in, usually `clsx` and `tailwind-merge`; count them when the project lacks that helper. Components import `framer-motion`; in projects on the renamed `motion` package, change imports to `motion/react`. Its "Blocks" section was not yet released on 2026-12-15.
 
 ## Templates
 
@@ -47,7 +47,7 @@ For step 2 when the question is "what do good ones look like", before picking co
 | Landing pages | https://landing.love/ |
 | SaaS websites | https://saaspo.com/, https://www.saascrisp.com/ (scored and annotated) |
 | Mobile app screens and flows | https://mobbin.com/ |
-| Motion and animation | https://60fps.design/ |
+| Motion (iOS app animations; for patterns, not web code) | https://60fps.design/ |
 | Design systems and component patterns | https://component.gallery/ |
 | Brand identities | https://www.rebrand.gallery/ |
 | Fonts | https://uncut.wtf/ (free, independent typefaces) |

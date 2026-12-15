@@ -2,6 +2,8 @@
 
 Specialist skills this flow hands steps to when they are installed: two skill packs, `impeccable`, Anthropic's `design` plugin, and tools around the flow. Each is optional: without it, do the step by hand as `SKILL.md` describes. Pick the smallest set the task needs; do not run all of them.
 
+**Tiers** (defined in `SKILL.md`): skills that only read and advise in one pass are **light**; anything that spawns sub-agents, downloads tools, writes outside the target files or runs for more than a few minutes is **heavy** and runs only on path New or a requested full review. Heavy in this map: `impeccable` `critique`/`audit`/`live`/`generate`, `extract-taste`/`refine-taste`, `improve-ui`, `improve-animations`, `fix-layout-shift`, `prototype`, the canvas skills, and the presenting skills.
+
 Both packs are MIT. Checked 2026-12-15.
 
 - **ibelick/skills** — https://github.com/ibelick/skills — `npx skills add ibelick/skills`. Taste extraction, canvases, `DESIGN.md`, UI audits, accessibility, motion performance.
