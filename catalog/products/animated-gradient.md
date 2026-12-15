@@ -6,15 +6,15 @@ license: MIT
 stack: React
 dependencies: clsx, tailwind-merge (via cn)
 checked: '2026-12-15'
-summary: Slowly moving gradient background.
+summary: Slowly moving WebGL2 gradient background.
 fits: quiet hero backgrounds
 pairs_with: [expressive-webgl]
 ---
 
 # Animated Gradient
 
-Slowly moving gradient background.
+Slowly moving WebGL2 gradient background.
 
-**Take:** Gradient motion without WebGL.
+**Take:** A WebGL2 fragment shader, shipped with an error boundary for devices without WebGL. Without WebGL, borrow only the idea: two blurred CSS radial gradients drifting with `transform`.
 
 **Watch out:** Keep contrast of text on top measurable at every frame.

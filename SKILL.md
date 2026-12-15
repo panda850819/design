@@ -3,7 +3,7 @@ name: design
 description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.5.1"
+  version: "0.6.0"
 ---
 
 # Design
@@ -21,14 +21,14 @@ The flow does not rely on your taste being right. Each step writes an output und
 | "Design a new page", "redesign the site", new brand look | **New** | styles, each with its products | after step 2 and after step 3 |
 | "Review / critique this design", no build asked | **Review** | none | run 1, then 5 only; report, do not edit |
 
-When unsure between two rows, pick the one lower in the table (it waits for the user more). **Output:** path and one sentence why.
+Choose **New** only when the user asks for a new brand look or there is no page yet. Otherwise, when unsure between Component and Restyle, take Restyle. Every path also waits after step 3 when a dependency or a brand change is added (see step 3). **Output:** path and one sentence why.
 
 ## 1. Brief: intent and what exists
 
 - **Intent:** goal, audience, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
 - **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
 - **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed. The **dependency budget** is exactly those packages: anything else is over budget unless the user allowed it.
-- **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions, and any [example](examples/) for the same kind of request. Read-only lookups, following the user's own rules for querying. Their decisions win.
+- **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions, and any [example](examples/) for the same kind of request. Read-only lookups, following the user's own rules for querying. Their decisions win; an example, even one of the same site, is a reference, not a decision.
 - **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
 - **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
@@ -36,21 +36,27 @@ When unsure between two rows, pick the one lower in the table (it waits for the 
 
 ## 2. Options: bring 3–5 worth choosing
 
-Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Shortlist from the cards, then look at the top 2–3 in a browser: two screenshots per candidate (start and mid-motion) are enough. When a preview will not run, read its source.
+Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Shortlist from the cards, then look at the top 2–3 in a browser: two screenshots per candidate (start, and mid-motion at about 40% of its duration) are enough. When a preview will not run or replay, read its source.
 
-Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort.
+Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
 
 **Output,** one block per option:
 
 ```
-A. <name> — <card link(s)>
+A. <name> — <card source URL(s)>
    Looks like: <one sentence the user can picture>
    Why it fits: <the intent words it answers> · <how it uses the current palette/type>
-   Preview: <public URL, or the card's preview image>
+   Preview: <public URL, the card's preview image, or a mock (see below)>
    Adds: <dependencies, or "none"> · Port: <yes/no> · Effort: <small / medium / large>
 ```
 
-Then ask the user to pick (or mix). With no one to ask (a sub-agent, a scheduled run), take the option closest to the intent and write why. If a browser is available and the user wants to compare visually, build a quick local page with the options side by side and give its URL.
+Card links in anything the user sees are the card's `source` URL; relative catalog paths do not open outside this repo.
+
+**Previews.** When no public URL or catalog image shows an option on this page, make a quick static **mock**: a copy of the current page with the option applied, in a scratch folder outside the project, labeled as a mock. Capture previews in the **settled end state** (mid-motion frames look blurry), at the viewport the user will look on and at device pixel ratio 2–3, never 1.
+
+**Comparison page.** When a browser is available, build one local page the user can open (on a phone if that is where they look): each option as a before/after of the same viewport, the current page under the option with a draggable divider plus buttons for "current / split / option", then the option block in the user's language. [Example.](examples/lin-studio-dot-mark/README.md)
+
+Then ask the user to pick (or mix). With no one to ask (a sub-agent, a scheduled run), take the option closest to the intent and write why.
 
 ## 3. Decide and plan
 
@@ -83,7 +89,7 @@ Fill the gate table in [references/verify.md](references/verify.md). A gate with
 | Failure | Go back to |
 |---|---|
 | Looks generic, signature moment does not land | 2 (another option) or 3 (stronger moment) |
-| Clashes with the rest of the page | 3 (consistency list), then 4 |
+| Clashes with the rest of the page, or browser-default elements remain | 3 (consistency list), then 4 |
 | Breaks on mobile, overflow, overlap, focus, contrast, reduced motion | 4 |
 | Font looks wrong on another platform | 3 |
 | An action dead-ends | 3 (fix in scope) or report it to the user |

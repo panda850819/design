@@ -29,7 +29,7 @@ What happens:
 
 1. **Route.** Component, Restyle, New, or Review, which decides how far the flow goes and when it stops to ask you.
 2. **Brief.** Reads your intent, the current tokens and fonts, installed packages, your own rules (`AGENTS.md`, `DESIGN.md`), and where your CTAs actually lead.
-3. **Options.** 3–5 options from the [catalog](catalog/README.md), each with what it looks like, why it fits, a preview, and what it adds. One stays close to your current design, one pushes further, one sits between. You pick or mix.
+3. **Options.** 3–5 options from the [catalog](catalog/README.md), each with what it looks like, why it fits, a preview, and what it adds. One stays close to your current design, one pushes further, one sits between. With a browser, you also get a local comparison page (phone-friendly) where each option is a before/after of your page with a draggable divider. You pick or mix.
 4. **Decide and build.** Tokens, font fallbacks, one signature moment, a build list, then code within a dependency budget.
 5. **Verify.** A [gate table](references/verify.md): desktop and mobile screenshots, signature moment mid-motion, whole-page consistency, CTA path, overflow, reduced motion, contrast, keyboard, console, font fallback, weight, touch, and performance when you asked for it. Every row needs evidence.
 
@@ -45,8 +45,9 @@ Beyond the catalog: [galleries](catalog/galleries.md) for landing pages, SaaS si
 
 ## Examples
 
-Three runs of the skill, with before/after screenshots and what verification caught:
+Four runs of the skill, with before/after screenshots and what verification caught:
 
+- [Lin Studio dot mark](examples/lin-studio-dot-mark/README.md): static site, four options on a phone comparison page, dot-field 「林」 mark chosen.
 - [Lin Studio hero](examples/lin-studio-hero/README.md): static site, hand-drawn circle.
 - [Case cards: ink fill](examples/cases-ink-fill/README.md): Next.js site, run by a small model.
 - [Case cards: before → after roll](examples/cases-before-after/README.md): same request, run by a large model.
