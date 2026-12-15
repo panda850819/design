@@ -3,7 +3,7 @@ name: design
 description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Design
@@ -21,14 +21,14 @@ The flow does not rely on your taste being right. Each step writes an output und
 | "Design a new page", "redesign the site", new brand look | **New** | styles, each with its products | after step 2 and after step 3 |
 | "Review / critique this design", no build asked | **Review** | none | run 1, then 5 only; report, do not edit |
 
-When unsure between two rows, pick the larger one. **Output:** path and one sentence why.
+When unsure between two rows, pick the one lower in the table (it waits for the user more). **Output:** path and one sentence why.
 
 ## 1. Brief: intent and what exists
 
 - **Intent:** goal, audience, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
 - **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
-- **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed.
-- **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions. Read-only lookups, following the user's own rules for querying. Their decisions win.
+- **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed. The **dependency budget** is exactly those packages: anything else is over budget unless the user allowed it.
+- **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions, and any [example](examples/) for the same kind of request. Read-only lookups, following the user's own rules for querying. Their decisions win.
 - **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
 - **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
@@ -36,9 +36,9 @@ When unsure between two rows, pick the larger one. **Output:** path and one sent
 
 ## 2. Options: bring 3–5 worth choosing
 
-Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Look at each candidate in a browser, in motion; when a preview will not run, read its source.
+Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Shortlist from the cards, then look at the top 2–3 in a browser: two screenshots per candidate (start and mid-motion) are enough. When a preview will not run, read its source.
 
-Each option must be different in kind, not three versions of one idea: include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated.
+Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort.
 
 **Output,** one block per option:
 
@@ -46,8 +46,8 @@ Each option must be different in kind, not three versions of one idea: include o
 A. <name> — <card link(s)>
    Looks like: <one sentence the user can picture>
    Why it fits: <the intent words it answers> · <how it uses the current palette/type>
-   Preview: <URL or image>
-   Adds: <dependencies, or "none"> · Effort: <small / medium / large>
+   Preview: <public URL, or the card's preview image>
+   Adds: <dependencies, or "none"> · Port: <yes/no> · Effort: <small / medium / large>
 ```
 
 Then ask the user to pick (or mix). With no one to ask (a sub-agent, a scheduled run), take the option closest to the intent and write why. If a browser is available and the user wants to compare visually, build a quick local page with the options side by side and give its URL.
