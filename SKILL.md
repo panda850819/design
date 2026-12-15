@@ -3,14 +3,14 @@ name: design
 description: End-to-end interface design flow for websites and app UI, from brief to verified build. Covers reading the project's existing design system, finding references (component and template libraries), extracting a taste from them, choosing one signature moment, building with a strict dependency budget, and verifying in a real browser on desktop and mobile. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Design
 
 One flow, six steps. Do them in order; each step has an output you can point to. Skip a step only when its output already exists (for example, the project already has a `DESIGN.md`).
 
-If a step names another skill (`extract-taste`, `impeccable`, a browser skill) and it is installed, use it for that step. If not, do the step by hand as described here.
+If a step names another skill and it is installed, use it for that step. If not, do the step by hand as described here. [references/skills.md](references/skills.md) maps specialist skills (ibelick/skills, emilkowalski/skills, `impeccable`, a browser skill) to each step; pick the smallest set the task needs.
 
 ## 1. Brief: what exists, what is asked
 
@@ -27,7 +27,7 @@ Read before proposing anything:
 
 Find 2–4 real references for the hard part of the request (the hero, the transition, the layout), not for the whole site.
 
-- Start with the catalog in [references/libraries.md](references/libraries.md): it lists component and template libraries, how to read their source without installing, and what each depends on.
+- Start with the catalog in [references/libraries.md](references/libraries.md): inspiration galleries (landing pages, SaaS sites, mobile apps, motion, brands, fonts, icons) for what good looks like, then component and template libraries, how to read their source without installing, and what each depends on.
 - Look at references in a real browser, in motion. Screenshots of animated components hide what matters.
 - Prefer references that already fit the installed stack from step 1.
 
@@ -74,4 +74,4 @@ With `impeccable` installed, run its critique on the result and fix what it rank
 
 ## Afterward: record the decisions
 
-If the project has a `DESIGN.md`, update it with new tokens, the signature moment and component sources. If the user keeps a knowledge base, offer to record durable design decisions there. Do not record progress or todo items as design decisions.
+If the project has a `DESIGN.md`, update it with new tokens, the signature moment and component sources; with `learn-taste` installed, run it to turn the user's corrections into rules there. If the user keeps a knowledge base, offer to record durable design decisions there. Do not record progress or todo items as design decisions.
