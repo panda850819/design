@@ -1,6 +1,6 @@
 # Companion skills
 
-Specialist skills this flow hands steps to when they are installed. Each is optional: without it, do the step by hand as `SKILL.md` describes. Pick the smallest set the task needs; do not run all of them.
+Specialist skills this flow hands steps to when they are installed: two skill packs, `impeccable`, Anthropic's `design` plugin, and tools around the flow. Each is optional: without it, do the step by hand as `SKILL.md` describes. Pick the smallest set the task needs; do not run all of them.
 
 Both packs are MIT. Checked 2026-12-15.
 
@@ -31,3 +31,36 @@ Both packs are MIT. Checked 2026-12-15.
 | Presenting | `device-frames`, `photographing-software`, `filming-software` (ibelick) | Screenshots and films of the result in device frames |
 
 Routers, when unsure which to use: `ui-skills-root` (ibelick) and `ask-emil` (emil).
+
+## impeccable
+
+**impeccable** — https://github.com/pbakaus/impeccable (Apache-2.0; a Claude Code plugin). One skill with sub-commands that cover the whole flow and a strong design judgment of its own. Checked against v4.8.0 on 2026-12-15. When it is installed, prefer it for judgment calls (direction, critique, refinement) and keep this flow's dependency budget and browser verification.
+
+| Step | Command | Use it for |
+|---|---|---|
+| 1. Brief | `init`, `document` | Capture product context in `PRODUCT.md`; generate `DESIGN.md` from existing code |
+| 3. Taste | `extract` | Pull reusable tokens and components into the design system |
+| 4. Plan | `shape` | Plan UX and UI before writing code |
+| 4. Plan | `generate`, `live` | Variants of one element to choose from in the browser |
+| 5. Build | `typeset`, `layout`, `colorize`, `animate`, `delight`, `bolder`, `quieter`, `overdrive` | Targeted passes on type, spacing, color, motion, personality, intensity |
+| 5. Build | `clarify`, `onboard`, `adapt` | UX copy; first-run and empty states; other devices and screen sizes |
+| 6. Verify | `critique`, `audit` | Heuristic UX review; technical checks (accessibility, performance, responsive) |
+| 6. Verify | `polish`, `harden`, `optimize`, `distill` | Final pass; errors, i18n and edge cases; UI performance; removing complexity |
+
+## Anthropic `design` plugin
+
+**design** — https://github.com/anthropics/knowledge-work-plugins/tree/main/design (Apache-2.0). Skills are namespaced, for example `design:design-critique`. Stronger on product-design process than on visual craft.
+
+| Step | Skill | Use it for |
+|---|---|---|
+| 1. Brief | `user-research`, `research-synthesis` | Planning research; turning interviews, surveys and tickets into insights |
+| 1. Brief | `design-system` | Auditing or documenting an existing system: naming, hard-coded values |
+| 5. Build | `ux-copy` | Microcopy, error messages, empty states, CTAs |
+| 6. Verify | `design-critique`, `accessibility-review` | Structured feedback on usability and hierarchy; a WCAG 2.1 AA audit |
+| Afterward | `design-handoff` | A developer spec: layout, tokens, component props, interactions |
+
+## Around the flow
+
+- **Browser automation** (any browser skill or tool that can navigate, screenshot and evaluate scripts): needed for step 2 references in motion and for all of step 6.
+- **Canva plugin** (Canva MCP): when the deliverable is a Canva design (social posts, flyers, resizing, brand-kit checks) rather than code.
+- **Not this flow:** diagrams (`diagram-design`, https://diagramdesign.dev; `archify`) and charts or data dashboards (a data-visualization skill). Hand those off.

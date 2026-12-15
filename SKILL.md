@@ -3,14 +3,14 @@ name: design
 description: End-to-end interface design flow for websites and app UI, from brief to verified build. Covers reading the project's existing design system, finding references (component and template libraries), extracting a taste from them, choosing one signature moment, building with a strict dependency budget, and verifying in a real browser on desktop and mobile. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Design
 
 One flow, six steps. Do them in order; each step has an output you can point to. Skip a step only when its output already exists (for example, the project already has a `DESIGN.md`).
 
-If a step names another skill and it is installed, use it for that step. If not, do the step by hand as described here. [references/skills.md](references/skills.md) maps specialist skills (ibelick/skills, emilkowalski/skills, `impeccable`, a browser skill) to each step; pick the smallest set the task needs.
+If a step names another skill and it is installed, use it for that step. If not, do the step by hand as described here. [references/skills.md](references/skills.md) maps specialist skills (ibelick/skills, emilkowalski/skills, `impeccable`, Anthropic's `design` plugin, a browser skill) to each step; pick the smallest set the task needs.
 
 ## 1. Brief: what exists, what is asked
 
