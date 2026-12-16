@@ -23,15 +23,16 @@ Ask for a design change in plain words. The skill triggers on requests like:
 - "Make the hero feel more crafted, keep it light."
 - "Add a memorable interaction to the case-study cards."
 - "Pick a scroll effect for this section."
+- "This page is too busy and feels AI-generated, clean it up."
 - "Review this page's design." (review only, no edits)
 
 What happens:
 
 1. **Route.** Component, Restyle, New, or Review, which decides how far the flow goes and when it stops to ask you.
-2. **Brief.** Reads your intent, the current tokens and fonts, installed packages, your own rules (`AGENTS.md`, `DESIGN.md`), and where your CTAs actually lead.
-3. **Options.** 3–5 options from the [catalog](catalog/README.md), each with what it looks like, why it fits, a preview, and what it adds. One stays close to your current design, one pushes further, one sits between. With a browser, you also get a local comparison page (phone-friendly) where each option is a before/after of your page with a draggable divider. You pick or mix.
-4. **Decide and build.** Tokens, font fallbacks, one signature moment, a build list, then code within a dependency budget.
-5. **Verify.** A [gate table](references/verify.md): desktop and mobile screenshots, signature moment mid-motion, whole-page consistency, CTA path, overflow, reduced motion, contrast, keyboard, console, font fallback, weight, touch, and performance when you asked for it. Every row needs evidence.
+2. **Brief.** Screenshots the page and lists its 5 biggest hierarchy and density problems, then writes down who the page is for, what they decide on it, and every piece of information it holds, then reads your intent, the current tokens and fonts, installed packages, your own rules (`AGENTS.md`, `DESIGN.md`), and where your CTAs actually lead.
+3. **Options.** 3–5 options from the [catalog](catalog/README.md), each with what it looks like, why it fits, a preview, what it removes and what it adds. One stays close to your current design, one pushes further, one sits between. With a browser, you also get a local comparison page (phone-friendly) where each option is a before/after of your page with a draggable divider. You pick or mix.
+4. **Decide and build.** Page order and weight from the audience's questions, tokens (with no system yet: one spacing scale, one type scale, at most 5 colors, no gradients), font fallbacks, one signature moment, a build list, then code within a dependency budget.
+5. **Verify.** A [gate table](references/verify.md): desktop and mobile screenshots, signature moment mid-motion, whole-page consistency, CTA path, information kept, density (words, interactive elements and colors before → after), overflow, reduced motion, contrast, keyboard, console, font fallback, weight, touch, and performance when you asked for it. Every row needs evidence.
 
 When a gate fails, the skill goes back to the step that caused it, and asks you after two failed loops.
 

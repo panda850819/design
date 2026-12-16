@@ -1,9 +1,9 @@
 ---
 name: design
-description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
+description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", to declutter a screen or strip AI slop, or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.6.0"
+  version: "0.8.1"
 ---
 
 # Design
@@ -17,7 +17,7 @@ The flow does not rely on your taste being right. Each step writes an output und
 | Request looks like | Path | Options in step 2 are | Wait for the user |
 |---|---|---|---|
 | "Add an effect / animation to X", "pick a component for X" | **Component** | products | after step 2 |
-| "Restyle / polish this section or page" | **Restyle** | styles, each with its products | after step 2 |
+| "Restyle / polish this section or page", "too busy", "remove the AI slop" | **Restyle** | styles, each with its products | after step 2 |
 | "Design a new page", "redesign the site", new brand look | **New** | styles, each with its products | after step 2 and after step 3 |
 | "Review / critique this design", no build asked | **Review** | none | run 1, then 5 only; report, do not edit |
 
@@ -25,20 +25,23 @@ Choose **New** only when the user asks for a new brand look or there is no page 
 
 ## 1. Brief: intent and what exists
 
-- **Intent:** goal, audience, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
+- **Look first:** before reading code, screenshot the page at 1440 × 900 and 390 × 844 and list the 5 biggest hierarchy and density problems you see, worst first. Record the density baseline from [verify.md](references/verify.md#density) (visible words, interactive elements, distinct colors) for the Density gate.
+- **Audience and job:** who reads this page, what decision they make here, and the questions they need answered before acting (for example: what is it, is it for me, does it work, what does it cost, can I trust it, how do I start). Take these from the user's words, `PRODUCT.md`, or the page itself; when inferred, label them assumptions.
+- **Information inventory** (paths Restyle and New): every distinct piece of information on the page (a claim, a fact, a proof, an action, a way to navigate), not every element, each mapped to the audience question it answers, or "none". Several items answering one question are duplicates.
+- **Intent:** goal, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
 - **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
 - **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed. The **dependency budget** is exactly those packages: anything else is over budget unless the user allowed it.
 - **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions, and any [example](examples/) for the same kind of request. Read-only lookups, following the user's own rules for querying. Their decisions win; an example, even one of the same site, is a reference, not a decision.
 - **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
 - **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
-**Output:** intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
+**Output:** the 5 problems and the density baseline · audience, job and their questions · information inventory · intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
 
 ## 2. Options: bring 3–5 worth choosing
 
 Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Shortlist from the cards, then look at the top 2–3 in a browser: two screenshots per candidate (start, and mid-motion at about 40% of its duration) are enough. When a preview will not run or replay, read its source.
 
-Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
+Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Every option also says what it takes out: decoration, filler copy, duplicates. On a page that feels busy, that line matters as much as what the option adds, and it never removes the only answer to an audience question. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
 
 **Output,** one block per option:
 
@@ -47,7 +50,7 @@ A. <name> — <card source URL(s)>
    Looks like: <one sentence the user can picture>
    Why it fits: <the intent words it answers> · <how it uses the current palette/type>
    Preview: <public URL, the card's preview image, or a mock (see below)>
-   Adds: <dependencies, or "none"> · Port: <yes/no> · Effort: <small / medium / large>
+   Removes: <what it takes out, or "nothing"> · Adds: <dependencies, or "none"> · Port: <yes/no> · Effort: <small / medium / large>
 ```
 
 Card links in anything the user sees are the card's `source` URL; relative catalog paths do not open outside this repo.
@@ -62,12 +65,13 @@ Then ask the user to pick (or mix). With no one to ask (a sub-agent, a scheduled
 
 From the chosen option and its card's `pairs_with`:
 
-- **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character.
+- **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character, within these caps unless the user lifts them: one spacing scale, one type scale, at most 5 color tokens (neutrals included), no gradients. An existing system over the caps is noted in the brief, not fixed silently.
 - **Fonts:** fallback on each platform (macOS/iOS, Windows, Android). If the look depends on one platform's font, load a web font or choose a design that survives the fallback.
+- **Page order and weight:** sections in the order the audience asks its questions. The question that decides the action gets the most weight (size, space, position) and is where the signature moment goes; supporting questions get less, but each keeps a designed place of its own, not a flattened list. Duplicates merge into the strongest instance, so a fact moves rather than disappears. Dropping an item's only answer needs a reason and, with a user, their yes. When a decorative visual goes (an emoji mock, a stock illustration, a gradient blob), first consider replacing it with something that shows the real product, such as a sample of its actual output, a real screen or a filled-in example, rather than leaving the space empty.
 - **Signature moment:** one sentence. Everything else stays quiet.
 - **Build list:** sections or components in order (existing / adapted / new) · each new dependency with purpose, size class (tiny / medium / heavy like three.js) and why installed packages cannot do it · reduced-motion behavior per animation · neighboring areas that must change to stay consistent.
 
-**Output:** the four items above. On path **New**, or when a dependency or a brand change (new font family, new palette color, logo) is added, show it and wait.
+**Output:** the five items above. On path **New**, or when a dependency or a brand change (new font family, new palette color, logo) is added, show it and wait.
 
 ## 4. Build within the budget
 
@@ -76,6 +80,7 @@ From the chosen option and its card's `pairs_with`:
 - **Tokens first.** No raw hex or pixel values in components when a token exists.
 - **Motion.** `prefers-reduced-motion` shows the final state. UI feedback under ~300 ms. Entrance and signature motion 600–1000 ms at most, never delaying reading or input. Keyboard focus shows the final state immediately. Hover effects need a non-hover equivalent for touch.
 - **Whole page.** Apply the consistency list from step 3.
+- **Others' words.** Testimonials, quotes, reviews and attributed statements are kept whole or removed whole, never trimmed, reworded or merged. Name, role and company stay with the quote.
 - **Lean.** No dead variants, unused props or demo leftovers.
 
 ## 5. Verify: gates, not impressions
@@ -94,6 +99,8 @@ Fill the gate table in [references/verify.md](references/verify.md). A gate with
 | Font looks wrong on another platform | 3 |
 | An action dead-ends | 3 (fix in scope) or report it to the user |
 | Over budget or slower | 3 |
+| Density went up without a reason the user stated | 2 (what the option removes) or 3 |
+| An audience question lost its only answer, or sections flattened into a list with no hierarchy | 3 (page order and weight) |
 
 Two loops on the same gate: stop and ask the user, showing the evidence.
 
