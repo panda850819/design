@@ -3,7 +3,7 @@ name: design
 description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", to declutter a screen or strip AI slop, or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Design
@@ -67,7 +67,7 @@ From the chosen option and its card's `pairs_with`:
 
 - **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character, within these caps unless the user lifts them: one spacing scale, one type scale, at most 5 color tokens (neutrals included), no gradients. An existing system over the caps is noted in the brief, not fixed silently.
 - **Fonts:** fallback on each platform (macOS/iOS, Windows, Android). If the look depends on one platform's font, load a web font or choose a design that survives the fallback.
-- **Page order and weight:** sections in the order the audience asks its questions. The question that decides the action gets the most weight (size, space, position) and is where the signature moment goes; supporting questions get less, but each keeps a designed place of its own, not a flattened list. Duplicates merge into the strongest instance, so a fact moves rather than disappears. Dropping an item's only answer needs a reason and, with a user, their yes.
+- **Page order and weight:** sections in the order the audience asks its questions. The question that decides the action gets the most weight (size, space, position) and is where the signature moment goes; supporting questions get less, but each keeps a designed place of its own, not a flattened list. Duplicates merge into the strongest instance, so a fact moves rather than disappears. Dropping an item's only answer needs a reason and, with a user, their yes. When a decorative visual goes (an emoji mock, a stock illustration, a gradient blob), first consider replacing it with something that shows the real product, such as a sample of its actual output, a real screen or a filled-in example, rather than leaving the space empty.
 - **Signature moment:** one sentence. Everything else stays quiet.
 - **Build list:** sections or components in order (existing / adapted / new) · each new dependency with purpose, size class (tiny / medium / heavy like three.js) and why installed packages cannot do it · reduced-motion behavior per animation · neighboring areas that must change to stay consistent.
 
@@ -80,6 +80,7 @@ From the chosen option and its card's `pairs_with`:
 - **Tokens first.** No raw hex or pixel values in components when a token exists.
 - **Motion.** `prefers-reduced-motion` shows the final state. UI feedback under ~300 ms. Entrance and signature motion 600–1000 ms at most, never delaying reading or input. Keyboard focus shows the final state immediately. Hover effects need a non-hover equivalent for touch.
 - **Whole page.** Apply the consistency list from step 3.
+- **Others' words.** Testimonials, quotes, reviews and attributed statements are kept whole or removed whole, never trimmed, reworded or merged. Name, role and company stay with the quote.
 - **Lean.** No dead variants, unused props or demo leftovers.
 
 ## 5. Verify: gates, not impressions
