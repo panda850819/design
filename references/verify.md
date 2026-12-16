@@ -22,6 +22,7 @@ Copy this table into your output and fill every row.
 | Signature moment | Trigger it (load, hover, scroll, click); capture mid-motion (about 40% of its duration) and end state on both sizes. Scroll-driven motion: set scroll positions for start, middle and end | paths + does it land, does it collide with neighbors |
 | Whole-page consistency | Compare the changed area with the sections above and below: fonts, colors, link styles, spacing. Look for browser defaults left unstyled anywhere on the page: blue underlined links, default buttons, default focus rings | list of mismatches (or "none") |
 | Density | Re-measure the [baseline](#density) at both sizes | before → after for words, interactive elements, colors; any increase needs a reason the user stated |
+| Information kept | Check each kept or merged item of the information inventory (path Reduce, or a Subtract option) against the new page | items found / items expected; each missing item and each information cut with its reason |
 | Primary action | Click the CTA; follow it to the end | where it lands; dead end = fail |
 | Overflow | `document.documentElement.scrollWidth` equals viewport width at both sizes | the two numbers |
 | Reduced motion | Emulate `prefers-reduced-motion: reduce`; reload | `document.getAnimations().length` and a screenshot of the final state |

@@ -3,7 +3,7 @@ name: design
 description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", to declutter a screen or strip AI slop, or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.7.1"
 ---
 
 # Design
@@ -27,14 +27,15 @@ Take **Reduce** when the complaint is about too much (words, elements, effects, 
 ## 1. Brief: intent and what exists
 
 - **Look first:** before reading code, screenshot the page at 1440 × 900 and 390 × 844 and list the 5 biggest hierarchy and density problems you see, worst first. Record the density baseline from [verify.md](references/verify.md#density) (visible words, interactive elements, distinct colors) for the Density gate.
-- **Intent:** goal, audience, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
+- **Audience and job:** who reads this page, what decision they make here, and the questions they need answered before acting (for example: what is it, is it for me, does it work, what does it cost, can I trust it, how do I start). Take these from the user's words, `PRODUCT.md`, or the page itself; when inferred, label them assumptions.
+- **Intent:** goal, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
 - **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
 - **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed. The **dependency budget** is exactly those packages: anything else is over budget unless the user allowed it.
 - **Past references and rules:** the user's `AGENTS.md`, `CLAUDE.md`, a knowledge base, earlier design decisions, and any [example](examples/) for the same kind of request. Read-only lookups, following the user's own rules for querying. Their decisions win; an example, even one of the same site, is a reference, not a decision.
 - **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
 - **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
-**Output:** the 5 problems and the density baseline · intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
+**Output:** the 5 problems and the density baseline · audience, job and their questions · intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
 
 ## 2. Options: bring 3–5 worth choosing
 
@@ -91,11 +92,17 @@ Fill the gate table in [references/verify.md](references/verify.md). A gate with
 For path Reduce. Agents add more than asked; this path only removes and realigns. No catalog, no new dependencies, no new effects.
 
 1. **Brief.** Run step 1 (the 5 problems and the density baseline matter most).
-2. **Cut list.** For each visible element: keep, cut, or merge. Start from cutting about 75% and argue each survivor back in, rather than picking a few things to drop. Cut taglines, helper text, secondary labels and decorative effects first; if a screen needs a label to make sense, fix the layout instead. Show the list and wait.
-3. **Rebuild on a scale.** Define (or collapse onto) one spacing scale, one type scale and at most 5 color tokens, no gradients. Rebuild the kept elements using only those.
-4. **Verify.** Run step 5. Density must go down; primary action, contrast and keyboard must still pass.
+2. **Information inventory.** List every distinct piece of information on the page (a claim, a fact, a proof, an action, a way to navigate), not every element. Map each to the audience question from step 1 it answers, or "none". Several items answering the same question are duplicates.
+3. **Cut list.** Cut presentation, not information:
+   - **Cut freely:** decoration (gradients, glows, emoji, badges, eyebrows), filler copy (taglines, buzzwords, leads that restate the heading), and helper text a better layout makes unnecessary. Start from cutting about 75% of these and argue each survivor back in.
+   - **Merge:** duplicates. Keep the strongest instance per question and fold the rest into it, so a fact moves rather than disappears (three proof blocks become one compact proof row; six feature cards keep their facts as a tighter list).
+   - **Dead links:** cut a dead link only when nothing real stands behind it (a sixth "Learn more"). A destination visitors expect, such as log in, pricing, contact, privacy or terms, stays and is reported as a dead end to fix, not removed.
+   - **Keep:** at least one item for every audience question that had an answer. Cutting the only answer to a question is an information cut: list it separately with the reason, and on path Reduce with a user, ask before doing it.
+   Show the list (kept / merged / cut, and any information cut) and wait.
+4. **Rebuild on a scale.** Define (or collapse onto) one spacing scale, one type scale and at most 5 color tokens, no gradients. Rebuild the kept elements using only those.
+5. **Verify.** Run step 5. Density must go down, every kept or merged inventory item must still be on the page, and primary action, contrast and keyboard must still pass.
 
-**Output:** the cut list (kept / cut / merged, with counts), the scales and tokens, the gate table.
+**Output:** the information inventory with audience questions, the cut list (kept / merged / cut, with counts, information cuts listed apart), the scales and tokens, the gate table.
 
 ## When a gate fails, go back
 
@@ -107,7 +114,8 @@ For path Reduce. Agents add more than asked; this path only removes and realigns
 | Font looks wrong on another platform | 3 |
 | An action dead-ends | 3 (fix in scope) or report it to the user |
 | Over budget or slower | 3 |
-| Density went up without a reason the user stated | 2 (Subtract option) or Reduce step 2 |
+| Density went up without a reason the user stated | 2 (Subtract option) or Reduce step 3 |
+| An audience question lost its only answer without a stated reason | Reduce step 2 (inventory), then 3 |
 
 Two loops on the same gate: stop and ask the user, showing the evidence.
 
