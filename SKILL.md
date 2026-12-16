@@ -3,7 +3,7 @@ name: design
 description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", to declutter a screen or strip AI slop, or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.7.1"
+  version: "0.8.0"
 ---
 
 # Design
@@ -17,17 +17,17 @@ The flow does not rely on your taste being right. Each step writes an output und
 | Request looks like | Path | Options in step 2 are | Wait for the user |
 |---|---|---|---|
 | "Add an effect / animation to X", "pick a component for X" | **Component** | products | after step 2 |
-| "Too busy / cluttered", "remove the AI slop", "simplify this screen" | **Reduce** | none: run [Reduce](#reduce-take-things-out) | after the cut list |
-| "Restyle / polish this section or page" | **Restyle** | one **Subtract** option, then styles, each with its products | after step 2 |
+| "Restyle / polish this section or page", "too busy", "remove the AI slop" | **Restyle** | styles, each with its products | after step 2 |
 | "Design a new page", "redesign the site", new brand look | **New** | styles, each with its products | after step 2 and after step 3 |
 | "Review / critique this design", no build asked | **Review** | none | run 1, then 5 only; report, do not edit |
 
-Take **Reduce** when the complaint is about too much (words, elements, effects, colors), even if the user also says "polish". Choose **New** only when the user asks for a new brand look or there is no page yet. Otherwise, when unsure between Component and Restyle, take Restyle. Every path also waits after step 3 when a dependency or a brand change is added (see step 3). **Output:** path and one sentence why.
+Choose **New** only when the user asks for a new brand look or there is no page yet. Otherwise, when unsure between Component and Restyle, take Restyle. Every path also waits after step 3 when a dependency or a brand change is added (see step 3). **Output:** path and one sentence why.
 
 ## 1. Brief: intent and what exists
 
 - **Look first:** before reading code, screenshot the page at 1440 × 900 and 390 × 844 and list the 5 biggest hierarchy and density problems you see, worst first. Record the density baseline from [verify.md](references/verify.md#density) (visible words, interactive elements, distinct colors) for the Density gate.
 - **Audience and job:** who reads this page, what decision they make here, and the questions they need answered before acting (for example: what is it, is it for me, does it work, what does it cost, can I trust it, how do I start). Take these from the user's words, `PRODUCT.md`, or the page itself; when inferred, label them assumptions.
+- **Information inventory** (paths Restyle and New): every distinct piece of information on the page (a claim, a fact, a proof, an action, a way to navigate), not every element, each mapped to the audience question it answers, or "none". Several items answering one question are duplicates.
 - **Intent:** goal, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
 - **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
 - **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed. The **dependency budget** is exactly those packages: anything else is over budget unless the user allowed it.
@@ -35,13 +35,13 @@ Take **Reduce** when the complaint is about too much (words, elements, effects, 
 - **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
 - **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
-**Output:** the 5 problems and the density baseline · audience, job and their questions · intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
+**Output:** the 5 problems and the density baseline · audience, job and their questions · information inventory · intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
 
 ## 2. Options: bring 3–5 worth choosing
 
 Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Shortlist from the cards, then look at the top 2–3 in a browser: two screenshots per candidate (start, and mid-motion at about 40% of its duration) are enough. When a preview will not run or replay, read its source.
 
-Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. On paths Restyle and New, option A is always **Subtract**: what to remove (copy, elements, effects, colors) and which scales to collapse onto, with Adds "none". It answers the 5 problems from step 1 before anything is added. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
+Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Every option also says what it takes out: decoration, filler copy, duplicates. On a page that feels busy, that line matters as much as what the option adds, and it never removes the only answer to an audience question. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
 
 **Output,** one block per option:
 
@@ -50,7 +50,7 @@ A. <name> — <card source URL(s)>
    Looks like: <one sentence the user can picture>
    Why it fits: <the intent words it answers> · <how it uses the current palette/type>
    Preview: <public URL, the card's preview image, or a mock (see below)>
-   Adds: <dependencies, or "none"> · Port: <yes/no> · Effort: <small / medium / large>
+   Removes: <what it takes out, or "nothing"> · Adds: <dependencies, or "none"> · Port: <yes/no> · Effort: <small / medium / large>
 ```
 
 Card links in anything the user sees are the card's `source` URL; relative catalog paths do not open outside this repo.
@@ -67,10 +67,11 @@ From the chosen option and its card's `pairs_with`:
 
 - **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character, within these caps unless the user lifts them: one spacing scale, one type scale, at most 5 color tokens (neutrals included), no gradients. An existing system over the caps is noted in the brief, not fixed silently.
 - **Fonts:** fallback on each platform (macOS/iOS, Windows, Android). If the look depends on one platform's font, load a web font or choose a design that survives the fallback.
+- **Page order and weight:** sections in the order the audience asks its questions. The question that decides the action gets the most weight (size, space, position) and is where the signature moment goes; supporting questions get less, but each keeps a designed place of its own, not a flattened list. Duplicates merge into the strongest instance, so a fact moves rather than disappears. Dropping an item's only answer needs a reason and, with a user, their yes.
 - **Signature moment:** one sentence. Everything else stays quiet.
 - **Build list:** sections or components in order (existing / adapted / new) · each new dependency with purpose, size class (tiny / medium / heavy like three.js) and why installed packages cannot do it · reduced-motion behavior per animation · neighboring areas that must change to stay consistent.
 
-**Output:** the four items above. On path **New**, or when a dependency or a brand change (new font family, new palette color, logo) is added, show it and wait.
+**Output:** the five items above. On path **New**, or when a dependency or a brand change (new font family, new palette color, logo) is added, show it and wait.
 
 ## 4. Build within the budget
 
@@ -87,23 +88,6 @@ Fill the gate table in [references/verify.md](references/verify.md). A gate with
 
 **Output:** the filled table, files changed, dependencies added, what was not checked.
 
-## Reduce: take things out
-
-For path Reduce. Agents add more than asked; this path only removes and realigns. No catalog, no new dependencies, no new effects.
-
-1. **Brief.** Run step 1 (the 5 problems and the density baseline matter most).
-2. **Information inventory.** List every distinct piece of information on the page (a claim, a fact, a proof, an action, a way to navigate), not every element. Map each to the audience question from step 1 it answers, or "none". Several items answering the same question are duplicates.
-3. **Cut list.** Cut presentation, not information:
-   - **Cut freely:** decoration (gradients, glows, emoji, badges, eyebrows), filler copy (taglines, buzzwords, leads that restate the heading), and helper text a better layout makes unnecessary. Start from cutting about 75% of these and argue each survivor back in.
-   - **Merge:** duplicates. Keep the strongest instance per question and fold the rest into it, so a fact moves rather than disappears (three proof blocks become one compact proof row; six feature cards keep their facts as a tighter list).
-   - **Dead links:** cut a dead link only when nothing real stands behind it (a sixth "Learn more"). A destination visitors expect, such as log in, pricing, contact, privacy or terms, stays and is reported as a dead end to fix, not removed.
-   - **Keep:** at least one item for every audience question that had an answer. Cutting the only answer to a question is an information cut: list it separately with the reason, and on path Reduce with a user, ask before doing it.
-   Show the list (kept / merged / cut, and any information cut) and wait.
-4. **Rebuild on a scale.** Define (or collapse onto) one spacing scale, one type scale and at most 5 color tokens, no gradients. Rebuild the kept elements using only those.
-5. **Verify.** Run step 5. Density must go down, every kept or merged inventory item must still be on the page, and primary action, contrast and keyboard must still pass.
-
-**Output:** the information inventory with audience questions, the cut list (kept / merged / cut, with counts, information cuts listed apart), the scales and tokens, the gate table.
-
 ## When a gate fails, go back
 
 | Failure | Go back to |
@@ -114,8 +98,8 @@ For path Reduce. Agents add more than asked; this path only removes and realigns
 | Font looks wrong on another platform | 3 |
 | An action dead-ends | 3 (fix in scope) or report it to the user |
 | Over budget or slower | 3 |
-| Density went up without a reason the user stated | 2 (Subtract option) or Reduce step 3 |
-| An audience question lost its only answer without a stated reason | Reduce step 2 (inventory), then 3 |
+| Density went up without a reason the user stated | 2 (what the option removes) or 3 |
+| An audience question lost its only answer, or sections flattened into a list with no hierarchy | 3 (page order and weight) |
 
 Two loops on the same gate: stop and ask the user, showing the evidence.
 
