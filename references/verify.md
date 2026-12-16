@@ -21,6 +21,7 @@ Copy this table into your output and fill every row.
 | Mobile look | Screenshot 390 × 844, full page scrolled | path + one-line observation |
 | Signature moment | Trigger it (load, hover, scroll, click); capture mid-motion (about 40% of its duration) and end state on both sizes. Scroll-driven motion: set scroll positions for start, middle and end | paths + does it land, does it collide with neighbors |
 | Whole-page consistency | Compare the changed area with the sections above and below: fonts, colors, link styles, spacing. Look for browser defaults left unstyled anywhere on the page: blue underlined links, default buttons, default focus rings | list of mismatches (or "none") |
+| Density | Re-measure the [baseline](#density) at both sizes | before → after for words, interactive elements, colors; any increase needs a reason the user stated |
 | Primary action | Click the CTA; follow it to the end | where it lands; dead end = fail |
 | Overflow | `document.documentElement.scrollWidth` equals viewport width at both sizes | the two numbers |
 | Reduced motion | Emulate `prefers-reduced-motion: reduce`; reload | `document.getAnimations().length` and a screenshot of the final state |
@@ -34,6 +35,19 @@ Copy this table into your output and fill every row.
 | References | Put the result next to the chosen option's preview or mock from step 2, and the card's source | one thing that matches, one that does not, and why |
 
 Every screenshot needs its one-line observation. A saved screenshot nobody looked at does not count.
+
+## Density
+
+Measure in the browser at each viewport; the baseline is taken in step 1, the after values in step 5, on the same page and state.
+
+```js
+const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0'; };
+const text = document.body.innerText;
+const words = (text.match(/[A-Za-z0-9]+/g) || []).length + (text.match(/[\u3400-\u9fff]/g) || []).length; // CJK counts per character
+const interactive = [...document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[tabindex]:not([tabindex="-1"])')].filter(vis).length;
+const colors = new Set([...document.querySelectorAll('body *')].filter(vis).flatMap(el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor, s.borderTopColor].filter(c => c !== 'rgba(0, 0, 0, 0)'); })).size;
+({ words, interactive, colors });
+```
 
 ## Report
 

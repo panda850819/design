@@ -1,9 +1,9 @@
 ---
 name: design
-description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
+description: End-to-end interface design flow for websites and app UI. Reads the user's intent and the current design system, offers 3–5 fitting options from a curated catalog of styles and components for the user to choose, then builds within a strict dependency budget and verifies in a real browser with checkable gates. Use when asked to design, redesign or restyle a page, landing page, hero, portfolio or product screen, to add animation or "polish", to declutter a screen or strip AI slop, or to pick a component, effect or template for a UI. Not for diagrams, charts or dashboards of data.
 license: MIT
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Design
@@ -17,14 +17,16 @@ The flow does not rely on your taste being right. Each step writes an output und
 | Request looks like | Path | Options in step 2 are | Wait for the user |
 |---|---|---|---|
 | "Add an effect / animation to X", "pick a component for X" | **Component** | products | after step 2 |
-| "Restyle / polish this section or page" | **Restyle** | styles, each with its products | after step 2 |
+| "Too busy / cluttered", "remove the AI slop", "simplify this screen" | **Reduce** | none: run [Reduce](#reduce-take-things-out) | after the cut list |
+| "Restyle / polish this section or page" | **Restyle** | one **Subtract** option, then styles, each with its products | after step 2 |
 | "Design a new page", "redesign the site", new brand look | **New** | styles, each with its products | after step 2 and after step 3 |
 | "Review / critique this design", no build asked | **Review** | none | run 1, then 5 only; report, do not edit |
 
-Choose **New** only when the user asks for a new brand look or there is no page yet. Otherwise, when unsure between Component and Restyle, take Restyle. Every path also waits after step 3 when a dependency or a brand change is added (see step 3). **Output:** path and one sentence why.
+Take **Reduce** when the complaint is about too much (words, elements, effects, colors), even if the user also says "polish". Choose **New** only when the user asks for a new brand look or there is no page yet. Otherwise, when unsure between Component and Restyle, take Restyle. Every path also waits after step 3 when a dependency or a brand change is added (see step 3). **Output:** path and one sentence why.
 
 ## 1. Brief: intent and what exists
 
+- **Look first:** before reading code, screenshot the page at 1440 × 900 and 390 × 844 and list the 5 biggest hierarchy and density problems you see, worst first. Record the density baseline from [verify.md](references/verify.md#density) (visible words, interactive elements, distinct colors) for the Density gate.
 - **Intent:** goal, audience, the words the user used for the feel ("more crafted", "lighter", "bolder"), and any constraint ("don't hurt performance").
 - **Current system:** `DESIGN.md`, then tokens (CSS variables, Tailwind theme), a `/styleguide` route, then the most polished page. Note palette, fonts, motion character.
 - **Stack and budget:** framework (none, React, Next.js, …) and the animation, 3D and UI packages already installed. The **dependency budget** is exactly those packages: anything else is over budget unless the user allowed it.
@@ -32,13 +34,13 @@ Choose **New** only when the user asks for a new brand look or there is no page 
 - **Actions:** the page's primary CTA and the links inside the area being changed, each followed to where it ends. A dead end is noted.
 - **Project quirks:** the project's own verification skill or test commands, first-visit overlays, caches. Project rules win over step 5 where they conflict; say which you followed.
 
-**Output:** intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
+**Output:** the 5 problems and the density baseline · intent · current system · stack and installed packages · relevant past decisions · actions and where they lead · quirks.
 
 ## 2. Options: bring 3–5 worth choosing
 
 Pick from [catalog/](catalog/README.md) first (styles and products with sources, dependencies and pairings), then [galleries](catalog/galleries.md) when nothing fits. Shortlist from the cards, then look at the top 2–3 in a browser: two screenshots per candidate (start, and mid-motion at about 40% of its duration) are enough. When a preview will not run or replay, read its source.
 
-Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
+Every option must answer the whole intent (for example both "memorable motion" and "stays light"); options differ in intensity, not in which half of the request they answer. Include one that stays close to the current system, one that pushes further, and one in between. On paths Restyle and New, option A is always **Subtract**: what to remove (copy, elements, effects, colors) and which scales to collapse onto, with Adds "none". It answers the 5 problems from step 1 before anything is added. Drop any option that breaks the dependency budget without a reason the user stated. A card written for another stack is still an option: mark it "port" and count the porting in Effort. On path Restyle, an option may borrow one zero-dependency effect from a style that is over budget as a whole; say which part it borrows.
 
 **Output,** one block per option:
 
@@ -62,7 +64,7 @@ Then ask the user to pick (or mix). With no one to ask (a sub-agent, a scheduled
 
 From the chosen option and its card's `pairs_with`:
 
-- **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character.
+- **Tokens:** extend existing ones; never import a reference's palette wholesale. With no tokens yet, define palette roles, font pairing, type scale, spacing, radius, motion character, within these caps unless the user lifts them: one spacing scale, one type scale, at most 5 color tokens (neutrals included), no gradients. An existing system over the caps is noted in the brief, not fixed silently.
 - **Fonts:** fallback on each platform (macOS/iOS, Windows, Android). If the look depends on one platform's font, load a web font or choose a design that survives the fallback.
 - **Signature moment:** one sentence. Everything else stays quiet.
 - **Build list:** sections or components in order (existing / adapted / new) · each new dependency with purpose, size class (tiny / medium / heavy like three.js) and why installed packages cannot do it · reduced-motion behavior per animation · neighboring areas that must change to stay consistent.
@@ -84,6 +86,17 @@ Fill the gate table in [references/verify.md](references/verify.md). A gate with
 
 **Output:** the filled table, files changed, dependencies added, what was not checked.
 
+## Reduce: take things out
+
+For path Reduce. Agents add more than asked; this path only removes and realigns. No catalog, no new dependencies, no new effects.
+
+1. **Brief.** Run step 1 (the 5 problems and the density baseline matter most).
+2. **Cut list.** For each visible element: keep, cut, or merge. Start from cutting about 75% and argue each survivor back in, rather than picking a few things to drop. Cut taglines, helper text, secondary labels and decorative effects first; if a screen needs a label to make sense, fix the layout instead. Show the list and wait.
+3. **Rebuild on a scale.** Define (or collapse onto) one spacing scale, one type scale and at most 5 color tokens, no gradients. Rebuild the kept elements using only those.
+4. **Verify.** Run step 5. Density must go down; primary action, contrast and keyboard must still pass.
+
+**Output:** the cut list (kept / cut / merged, with counts), the scales and tokens, the gate table.
+
 ## When a gate fails, go back
 
 | Failure | Go back to |
@@ -94,6 +107,7 @@ Fill the gate table in [references/verify.md](references/verify.md). A gate with
 | Font looks wrong on another platform | 3 |
 | An action dead-ends | 3 (fix in scope) or report it to the user |
 | Over budget or slower | 3 |
+| Density went up without a reason the user stated | 2 (Subtract option) or Reduce step 2 |
 
 Two loops on the same gate: stop and ask the user, showing the evidence.
 
