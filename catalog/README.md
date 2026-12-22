@@ -1,11 +1,11 @@
 # Catalog
 
-The shelf step 2 picks options from. Two kinds of cards:
+Step 2 of the skill picks design options from these cards. There are two kinds:
 
-- **styles/**: a visual direction (type, color, motion character). Each lists the products that pair with it.
-- **products/**: one component, effect or template, with its source, stack and dependencies.
+- **`styles/`** holds visual directions: type, color, and motion. Each card lists the products that pair with it.
+- **`products/`** holds components, effects, and templates. Each card gives the source, stack, and dependencies.
 
-Galleries for browsing beyond the catalog: [galleries.md](galleries.md).
+When no card fits, browse the sites in [galleries.md](galleries.md).
 
 ## Card format
 
@@ -33,24 +33,24 @@ Summary.
 **Watch out:** the failure mode or cost.
 ```
 
-`scripts/lint.py` checks every field, the date format, that `pairs_with` names existing cards, and that previews and relative sources exist.
+`scripts/lint.py` checks the date format and that every field from `name` to `summary` is present. It also checks that the cards in `pairs_with`, the previews, and the relative sources exist. It does not check `fits`.
 
 ## Reading a component without installing it
 
-Componentry and other shadcn-registry libraries publish each component as JSON with full source and dependencies:
+Componentry and other shadcn-registry libraries publish each component as JSON, with its source and dependencies. Replace `<name>` with the component name, such as `dithered-logo`:
 
 ```sh
 curl -s https://componentry.dev/r/<name>.json | jq '{dependencies, files: [.files[].path]}'
 curl -s https://componentry.dev/r/<name>.json | jq -r '.files[0].content'
 ```
 
-Registry `dependencies` omit what the shared `cn` helper (`@/lib/utils`) pulls in: `clsx` and `tailwind-merge`. Cards already count them.
+The registry's `dependencies` list leaves out `clsx` and `tailwind-merge`, which the shared `cn` helper (`@/lib/utils`) needs. Include them in the card.
 
 ## Adding a card
 
 1. Look at the item in a browser, in motion.
-2. Read its source and dependencies (registry JSON or repo).
-3. Write the card; link it from at least one style's `pairs_with` or pair it with an existing card.
+2. Read its source and dependencies in the registry JSON or the repo.
+3. Write the card. Add it to a style's `pairs_with`, or list an existing card in its own `pairs_with`.
 4. Run `python3 scripts/lint.py`.
 
-Previews: only images you made yourself (for example from `examples/`). Link to third-party sites instead of copying their screenshots.
+Use only preview images that you made yourself, such as those in `examples/`. Link to third-party sites instead of copying their screenshots.
