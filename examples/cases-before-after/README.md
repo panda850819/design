@@ -11,6 +11,6 @@ Same site and request as [cases-ink-fill](../cases-ink-fill/README.md), run by a
 ![after](after.png)
 
 - **Style:** [numbers-forward](../../catalog/styles/numbers-forward.md)
-- **Product:** [before-after-roll](../../catalog/products/before-after-roll.md): the arrow draws and the after value rolls up as the card scrolls in; hover strikes the before value.
+- **Product:** [before-after-roll](../../catalog/products/before-after-roll.md): as the card scrolls in, the arrow draws and the after value rolls up. Hover strikes the before value.
 - **Changed:** CSS, the card markup, data and the project's tests (+115 / −19). Dependencies: none.
-- **Verify found:** keyboard focus showed the card before its number had rolled in (fixed: focus shows the final state); a glyph edge peeked out of the clip before the roll (fixed: start offset 110% → 140%).
+- **Verify found:** two problems, both fixed. Keyboard focus showed the card before its number had rolled in, so focus now shows the final state. A glyph edge showed outside the clip before the roll, so the start offset went from 110% to 140%.
