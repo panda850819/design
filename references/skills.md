@@ -2,12 +2,12 @@
 
 Specialist skills this flow hands steps to when they are installed: two skill packs, `impeccable`, Anthropic's `design` plugin, and tools around the flow. Each is optional: without it, do the step by hand as `SKILL.md` describes. Pick the smallest set the task needs; do not run all of them.
 
-**Tiers** (defined in `SKILL.md`): skills that only read and advise in one pass are **light**; anything that spawns sub-agents, downloads tools, writes outside the target files or runs for more than a few minutes is **heavy** and runs only on path New or a requested full review. Heavy in this map: `impeccable` `critique`/`audit`/`live`/`generate`, `extract-taste`/`refine-taste`, `improve-ui`, `improve-animations`, `fix-layout-shift`, `prototype`, the canvas skills, and the presenting skills.
+**Tiers** (defined in `SKILL.md`): skills that only read and advise in one pass are **light**; anything that spawns sub-agents, downloads tools, writes outside the target files or runs for more than a few minutes is **heavy** and runs only on path New or a requested full review. Heavy in this map: `impeccable` `critique`/`audit`/`live`/`generate`, `extract-taste`/`refine-taste`, `improve-ui`, `improve-animations audit`, `fix-layout-shift`, `prototype`, the canvas skills, and the presenting skills.
 
-Both packs are MIT. Checked 2026-12-15.
+Both packs are MIT. Checked 2026-12-28.
 
 - **ibelick/skills** — https://github.com/ibelick/skills — `npx skills add ibelick/skills`. Taste extraction, canvases, `DESIGN.md`, UI audits, accessibility, motion performance.
-- **emilkowalski/skills** — https://github.com/emilkowalski/skills — `npx skills@latest add emilkowalski/skills`, or in Claude Code `/plugin marketplace add emilkowalski/skills` then `/plugin install emil@emilkowalski` (skills are then called `/emil:<name>`). Animation craft and UI robustness, from Emil Kowalski (Vercel, Linear; author of Sonner and Vaul). Each skill has a page at https://aiforui.dev/skills.
+- **emilkowalski/skills** — https://github.com/emilkowalski/skills — `npx skills@latest add emilkowalski/skills`, or in Claude Code `/plugin marketplace add emilkowalski/skills` then `/plugin install emil@emilkowalski` (skills are then called `/emil:<name>`). Animation craft and UI robustness, from Emil Kowalski (Vercel, Linear; author of Sonner and Vaul). Each skill has a page at https://aiforui.dev/skills. Names follow version 2.0.0, which merged several motion skills into `improve-animations`; the word after that name picks one of its six ways.
 
 ## By step
 
@@ -19,16 +19,16 @@ Both packs are MIT. Checked 2026-12-15.
 | 3. Decide | `extract-taste`, then `refine-taste` (ibelick) | Turning the strongest reference into a canvas of palette, fonts, type scale and key elements; refining it toward the original |
 | 3. Decide | `animation-vocabulary` (emil) | Naming the motion you want precisely before building it |
 | 3. Decide | `prototype` (emil) | Several directions for one UI piece, compared through a switcher |
-| 3. Decide | `find-animation-opportunities`, `remove-animations` (emil) | Deciding what should move, and what should not |
-| 4. Build | `emil-design-eng`, `animate` (emil) | Building motion with the right easing, duration and properties |
+| 3. Decide | `improve-animations find`, `improve-animations remove` (emil) | Deciding what should move, and what should not |
+| 4. Build | `emil-design-eng` (emil) | Building motion with the right easing, duration and properties |
 | 4. Build | `choreograph` (emil) | Several elements animating together: lead, follow, parallel, still |
 | 4. Build | `gestures`, `mobile-native` (emil); `animate-expo` for React Native | Drag, swipe and sheets; making a web app feel native on phones |
 | 4. Build | `baseline-ui` (ibelick) | Cleaning spacing, hierarchy, typography and layout |
-| 5. Verify | `review-animations`, `interrupt-ui` (emil) | Strict review of motion; interrupting every animation halfway |
+| 5. Verify | `improve-animations review`, `improve-animations interrupt` (emil) | Strict review of motion; interrupting every animation halfway |
 | 5. Verify | `break-ui` (emil) | Worst-case data: long names, huge counts, empty lists |
 | 5. Verify | `fix-layout-shift` (emil) | Layout shift on slow connections, mobile and desktop |
-| 5. Verify | `fixing-accessibility`, `fixing-motion-performance` (ibelick); `animation-performance` (emil) | Accessibility issues; dropped frames and jank |
-| 5. Verify | `improve-ui` (ibelick), `improve-animations` (emil) | Whole-surface audits that produce implementation plans |
+| 5. Verify | `fixing-accessibility`, `fixing-motion-performance` (ibelick); `improve-animations performance` (emil) | Accessibility issues; dropped frames and jank |
+| 5. Verify | `improve-ui` (ibelick), `improve-animations audit` (emil) | Whole-surface audits that produce implementation plans |
 | Afterward | `learn-taste` (emil) | Turning the user's design corrections from the session into rules in `DESIGN.md` |
 | Presenting | `device-frames`, `photographing-software`, `filming-software` (ibelick) | Screenshots and films of the result in device frames |
 
