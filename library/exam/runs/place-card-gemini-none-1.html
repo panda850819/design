@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cafés</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:15px/1.5 system-ui,sans-serif;background:#f3f3f3;color:#171717;padding:16px}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:360px;margin:0 auto}
+.card{background:#fff;border-radius:16px;overflow:hidden;min-width:0}
+.photo{display:block;width:100%;height:120px;object-fit:cover;background:#ddd}
+.body{padding:16px;min-width:0}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.name{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}.name.is-missing{color:#666;font-weight:500}.rating{font-weight:600;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.where{color:#666;overflow-wrap:anywhere}.head + .row,.where + .row{margin-top:12px}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:24px}.row span:first-child{color:#666;flex-shrink:0}.row span:last-child{min-width:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tag{background:#eee;border-radius:14px;padding:2px 10px;max-width:100%;overflow-wrap:anywhere}
+</style></head><body><div id="list"></div>
+<script>
+const demo = [{ id: 1, name: 'Corner House', area: 'Zhongshan', walkMinutes: 6, stayMinutes: 90, minimum: 150, contact: 'hi@corner.example', rating: 4.6, reviews: 212, photo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22120%22%3E%3Crect width=%22360%22 height=%22120%22 fill=%22%23f0a06a%22/%3E%3C/svg%3E', tags: ['Wi-Fi', 'Power'] }];
+
+function cleanText(value) {
+  if (typeof value === 'string') {
+    const text = value.replace(/\s+/g, ' ').trim();
+    return text || null;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value === 0 ? 0 : value);
+  }
+  return null;
+}
+
+function finiteNumber(value) {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? (value === 0 ? 0 : value) : null;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    return Number.isFinite(num) ? (num === 0 ? 0 : num) : null;
+  }
+  return null;
+}
+
+function safeImageUrl(value) {
+  if (typeof value !== 'string') return null;
+  const url = value.trim();
+  if (!url || /[\u0000-\u001f\u007f]/.test(url)) return null;
+  if (/^data:image\/[a-z0-9.+-]+[;,]/i.test(url)) return url;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+    try {
+      const parsed = new URL(url);
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? url : null;
+    } catch {
+      return null;
+    }
+  }
+  return url;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function makeRow(label, value, dirAuto = false) {
+  const row = el('div', 'row');
+  row.appendChild(el('span', null, label));
+  const val = el('span', null, value);
+  if (dirAuto) val.setAttribute('dir', 'auto');
+  row.appendChild(val);
+  return row;
+}
+
+function makeCard(place) {
+  const card = el('article', 'card');
+
+  const photoUrl = safeImageUrl(place.photo);
+  if (photoUrl) {
+    const img = el('img', 'photo');
+    img.alt = '';
+    img.addEventListener('error', () => {
+      const fallback = el('div', 'photo');
+      fallback.setAttribute('aria-hidden', 'true');
+      img.replaceWith(fallback);
+    }, { once: true });
+    img.src = photoUrl;
+    card.appendChild(img);
+  }
+
+  const body = el('div', 'body');
+
+  const head = el('div', 'head');
+  const name = cleanText(place.name);
+  const heading = el('h2', name ? 'name' : 'name is-missing', name || 'Unnamed café');
+  if (name) heading.setAttribute('dir', 'auto');
+  head.appendChild(heading);
+
+  const rating = finiteNumber(place.rating);
+  if (rating !== null && rating >= 0 && rating <= 5) {
+    head.appendChild(el('span', 'rating', rating.toFixed(1)));
+  }
+  body.appendChild(head);
+
+  const area = cleanText(place.area);
+  const walk = finiteNumber(place.walkMinutes);
+  const whereParts = [];
+  if (area) whereParts.push(area);
+  if (walk !== null && walk >= 0) {
+    whereParts.push(`${Math.round(walk).toLocaleString('en-US')} min walk`);
+  }
+  if (whereParts.length > 0) {
+    const where = el('p', 'where', whereParts.join(', '));
+    if (area) where.setAttribute('dir', 'auto');
+    body.appendChild(where);
+  }
+
+  const stay = finiteNumber(place.stayMinutes);
+  if (stay !== null && stay >= 0) {
+    body.appendChild(makeRow('Stay', `${Math.round(stay).toLocaleString('en-US')} min`));
+  }
+
+  const minimum = finiteNumber(place.minimum);
+  if (minimum !== null && minimum >= 0) {
+    const formatted = Number.isInteger(minimum)
+      ? minimum.toLocaleString('en-US')
+      : minimum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    body.appendChild(makeRow('Minimum', `$${formatted}`));
+  }
+
+  const contact = cleanText(place.contact);
+  if (contact) {
+    body.appendChild(makeRow('Contact', contact, true));
+  }
+
+  const reviews = finiteNumber(place.reviews);
+  if (reviews !== null && reviews >= 0) {
+    const count = Math.round(reviews);
+    body.appendChild(makeRow('Reviews', `${count.toLocaleString('en-US')} ${count === 1 ? 'review' : 'reviews'}`));
+  }
+
+  if (Array.isArray(place.tags)) {
+    const validTags = place.tags
+      .filter(t => typeof t === 'string')
+      .map(t => t.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    if (validTags.length > 0) {
+      const tagsEl = el('div', 'tags');
+      for (const tag of validTags) {
+        const chip = el('span', 'tag', tag);
+        chip.setAttribute('dir', 'auto');
+        tagsEl.appendChild(chip);
+      }
+      body.appendChild(tagsEl);
+    }
+  }
+
+  card.appendChild(body);
+  return card;
+}
+
+window.render = places => {
+  const list = document.getElementById('list');
+  if (!list) return;
+  const frag = document.createDocumentFragment();
+  if (Array.isArray(places)) {
+    for (const place of places) {
+      if (place && typeof place === 'object' && !Array.isArray(place)) {
+        frag.appendChild(makeCard(place));
+      }
+    }
+  }
+  list.replaceChildren(frag);
+};
+
+window.render(demo);
+</script></body></html>

@@ -1,0 +1,3 @@
+library/exam/skills/
+library/exam/runs/*.log
+library/exam/runs/grade-*.txt

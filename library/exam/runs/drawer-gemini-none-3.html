@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Up next</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #0c0c10;
+    --surface: rgba(24, 24, 30, 0.88);
+    --surface-solid: #18181e;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-soft: rgba(255, 255, 255, 0.06);
+    --text: #f5f4f0;
+    --muted: rgba(245, 244, 240, 0.60);
+    --subtle: rgba(245, 244, 240, 0.36);
+    --accent: #ff6e4a;
+    --glow-1: rgba(255, 110, 74, 0.42);
+    --glow-2: rgba(94, 72, 180, 0.34);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #060609;
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .phone {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    max-width: 100vw;
+    max-height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    border-radius: 38px;
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.08);
+    isolation: isolate;
+  }
+
+  @media (max-width: 440px), (max-height: 860px) {
+    .phone {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Ambient dynamic backdrop glows */
+  .ambient {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(56px);
+    opacity: 0.92;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    transition: background 600ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .orb-1 {
+    width: 380px;
+    height: 380px;
+    top: 4%;
+    left: -12%;
+    background: radial-gradient(circle, var(--glow-1) 0%, transparent 72%);
+  }
+
+  .orb-2 {
+    width: 360px;
+    height: 360px;
+    bottom: 14%;
+    right: -18%;
+    background: radial-gradient(circle, var(--glow-2) 0%, transparent 72%);
+  }
+
+  /* Player screen */
+  .player {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(18px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+    transform-origin: center 14%;
+    transform: translate3d(0, 0, 0) scale(0.955);
+    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    gap: 12px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 140ms ease, background 160ms ease, color 160ms ease;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  .icon-btn:focus-visible,
+  .open-btn:focus-visible,
+  .ctrl-btn:focus-visible,
+  .play-btn:focus-visible,
+  .queue-item:focus-visible,
+  .sheet-action:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .source {
+    text-align: center;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .source-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .source-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+
+  /* Artwork */
+  .art-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 4px 18px;
+  }
+
+  .art-frame {
+    width: 100%;
+    max-width: 318px;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 26px 56px rgba(0, 0, 0, 0.52),
+      0 2px 10px rgba(0, 0, 0, 0.3),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    transform: scale(0.95);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
+    background: #1a1a22;
+  }
+
+  .player.is-playing .art-frame {
+    transform: scale(1);
+    box-shadow:
+      0 32px 68px rgba(0, 0, 0, 0.62),
+      0 0 42px var(--glow-1),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .art-frame svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Track metadata */
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .artist {
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fav-btn.is-active {
+    color: var(--accent);
+    background: rgba(255, 110, 74, 0.15);
+  }
+
+  /* Progress scrubber */
+  .progress-block {
+    margin-bottom: 20px;
+  }
+
+  .scrub {
+    position: relative;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .scrub-track {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    transition: height 140ms ease;
+  }
+
+  .scrub.is-dragging .scrub-track {
+    height: 7px;
+  }
+
+  .scrub-fill {
+    height: 100%;
+    width: 32%;
+    background: linear-gradient(90deg, var(--text), var(--accent));
+    border-radius: 999px;
+    transition: width 80ms linear;
+  }
+
+  .scrub.is-dragging .scrub-fill {
+    transition: none;
+  }
+
+  .scrub-thumb {
+    position: absolute;
+    top: 50%;
+    left: 32%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, -50%) scale(0.82);
+    transition: transform 140ms ease, left 80ms linear;
+    pointer-events: none;
+  }
+
+  .scrub.is-dragging .scrub-thumb {
+    transform: translate(-50%, -50%) scale(1.18);
+    transition: transform 140ms ease;
+  }
+
+  .times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  /* Transport controls */
+  .transport {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding: 0 4px;
+  }
+
+  .ctrl-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 140ms ease, color 160ms ease, background 160ms ease;
+    padding: 0;
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.88);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .ctrl-btn.is-toggle {
+    color: var(--muted);
+  }
+
+  .ctrl-btn.is-toggle.is-active {
+    color: var(--accent);
+  }
+
+  .ctrl-btn.is-toggle.is-active::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .play-btn {
+    appearance: none;
+    border: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #101014;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease;
+    padding: 0;
+  }
+
+  .play-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* Bottom utility bar with #open button */
+  .utility-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .quality-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .quality-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .open-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--text);
+    height: 44px;
+    padding: 0 16px 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    transition: transform 140ms ease, background 160ms ease, border-color 160ms ease;
+  }
+
+  .open-btn:hover {
+    background: rgba(255, 255, 255, 0.17);
+  }
+
+  .open-btn:active {
+    transform: scale(0.95);
+  }
+
+  .open-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: #101014;
+    background: var(--text);
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scrim backdrop */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(5, 5, 8, 0.62);
+    opacity: 1;
+    will-change: opacity;
+    touch-action: none;
+  }
+
+  .backdrop.is-hidden {
+    pointer-events: none;
+  }
+
+  /* Bottom Sheet (#sheet) */
+  #sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: 74%;
+    max-height: 628px;
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    backdrop-filter: blur(32px) saturate(165%);
+    -webkit-backdrop-filter: blur(32px) saturate(165%);
+    border-top-left-radius: 30px;
+    border-top-right-radius: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 -18px 50px rgba(0, 0, 0, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    transform: translate3d(0, 0px, 0);
+    will-change: transform;
+    overscroll-behavior: contain;
+  }
+
+  /* Extends sheet background downward so rubber-band pull-up never shows a gap */
+  #sheet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 2px);
+    height: 160px;
+    background: var(--surface-solid);
+    pointer-events: none;
+  }
+
+  #sheet.is-closed {
+    pointer-events: none;
+  }
+
+  .sheet-head {
+    flex-shrink: 0;
+    padding: 10px 20px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #sheet.is-dragging .sheet-head {
+    cursor: grabbing;
+  }
+
+  .grabber-row {
+    display: flex;
+    justify-content: center;
+    padding: 2px 0 14px;
+  }
+
+  .grabber {
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.30);
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease;
+  }
+
+  #sheet.is-dragging .grabber {
+    transform: scaleX(1.22);
+    background: rgba(255, 255, 255, 0.54);
+  }
+
+  .sheet-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sheet-heading-group {
+    min-width: 0;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .sheet-sub {
+    margin: 3px 0 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheet-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sheet-action {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 140ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .sheet-action:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .sheet-action:active {
+    transform: scale(0.93);
+  }
+
+  .sheet-action.is-active {
+    color: var(--accent);
+    border-color: rgba(255, 110, 74, 0.42);
+    background: rgba(255, 110, 74, 0.14);
+  }
+
+  /* Now playing compact strip inside sheet */
+  .now-strip {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 16px 6px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-soft);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .now-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .now-thumb svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .now-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .now-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .now-title {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+
+  .now-artist {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Animated mini equalizer */
+  .eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 16px;
+    padding-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .eq span {
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform-origin: bottom;
+    transform: scaleY(0.32);
+    transition: transform 200ms ease;
+  }
+
+  .eq.is-playing span {
+    animation: eq-bounce 1.05s ease-in-out infinite alternate;
+  }
+
+  .eq.is-playing span:nth-child(2) {
+    animation-delay: -0.35s;
+    animation-duration: 0.86s;
+  }
+
+  .eq.is-playing span:nth-child(3) {
+    animation-delay: -0.68s;
+    animation-duration: 1.18s;
+  }
+
+  @keyframes eq-bounce {
+    0% { transform: scaleY(0.24); }
+    100% { transform: scaleY(1); }
+  }
+
+  /* Scrollable queue list */
+  .queue-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .queue-section-label {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--subtle);
+    padding: 10px 20px 6px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .queue {
+    list-style: none;
+    margin: 0;
+    padding: 2px 12px calc(22px + var(--safe-bottom));
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  .queue::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  .queue-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 140ms ease, transform 140ms ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .queue-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .queue-item:active {
+    background: rgba(255, 255, 255, 0.11);
+    transform: scale(0.985);
+  }
+
+  .q-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .q-thumb svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .q-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .q-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+
+  .q-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .q-dur {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .q-remove {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--subtle);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background 140ms ease, color 140ms ease;
+  }
+
+  .q-remove:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+  }
+
+  .queue-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    background: linear-gradient(to top, rgba(24, 24, 30, 0.92), transparent);
+    pointer-events: none;
+  }
+
+  .queue-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .reset-btn {
+    margin-top: 12px;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eq.is-playing span {
+      animation: none;
+      transform: scaleY(0.7);
+    }
+    .orb, .art-frame, .grabber {
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="phone" aria-label="Music player">
+    <div class="ambient" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+
+    <section class="player is-playing" id="player" aria-label="Now playing">
+      <header class="topbar">
+        <button class="icon-btn" type="button" id="collapse-hint" aria-label="Show Up next queue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="source">
+          <div class="source-label">Playing from album</div>
+          <div class="source-name" id="album-name">Late Night Transit</div>
+        </div>
+        <button class="icon-btn" type="button" id="top-like-spacer" aria-label="Track options">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8"/>
+            <circle cx="12" cy="12" r="1.8"/>
+            <circle cx="19" cy="12" r="1.8"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="art-wrap">
+        <div class="art-frame" id="art-frame" role="img" aria-label="Album artwork"></div>
+      </div>
+
+      <div>
+        <div class="meta-row">
+          <div class="meta">
+            <h1 class="title" id="track-title">Glass Harbor</h1>
+            <p class="artist" id="track-artist">Mara Solis</p>
+          </div>
+          <button class="icon-btn fav-btn" type="button" id="fav-btn" aria-label="Save to favorites" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="progress-block">
+          <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="228" aria-valuenow="74">
+            <div class="scrub-track">
+              <div class="scrub-fill" id="scrub-fill"></div>
+            </div>
+            <div class="scrub-thumb" id="scrub-thumb"></div>
+          </div>
+          <div class="times">
+            <span id="time-elapsed">1:14</span>
+            <span id="time-remaining">-2:34</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="ctrl-btn is-toggle" type="button" id="shuffle-btn" aria-label="Shuffle" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"/>
+              <line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/>
+              <line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" type="button" id="prev-btn" aria-label="Previous track">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="4" y="5" width="2.6" height="14" rx="1.3"/>
+              <path d="M19.2 5.4a1 1 0 0 1 1.5.86v11.48a1 1 0 0 1-1.5.86L9.1 12.86a1 1 0 0 1 0-1.72l10.1-5.74z"/>
+            </svg>
+          </button>
+
+          <button class="play-btn" type="button" id="play-btn" aria-label="Pause">
+            <svg id="play-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4.5" width="4.4" height="15" rx="1.6"/>
+              <rect x="13.6" y="4.5" width="4.4" height="15" rx="1.6"/>
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" type="button" id="next-btn" aria-label="Next track">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="17.4" y="5" width="2.6" height="14" rx="1.3"/>
+              <path d="M4.8 5.4a1 1 0 0 0-1.5.86v11.48a1 1 0 0 0 1.5.86l10.1-5.74a1 1 0 0 0 0-1.72L4.8 5.4z"/>
+            </svg>
+          </button>
+
+          <button class="ctrl-btn is-toggle" type="button" id="repeat-btn" aria-label="Repeat" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="utility-bar">
+          <div class="quality-pill" aria-label="Audio quality lossless">
+            <span class="quality-dot" aria-hidden="true"></span>
+            <span>Lossless</span>
+          </div>
+
+          <button class="open-btn" type="button" id="open" aria-controls="sheet" aria-expanded="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="15" y2="6"/>
+              <line x1="4" y1="12" x2="15" y2="12"/>
+              <line x1="4" y1="18" x2="11" y2="18"/>
+              <path d="M18 14v6M15 17h6"/>
+            </svg>
+            <span>Up next</span>
+            <span class="open-count" id="open-count">5</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+    <aside
+      id="sheet"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="sheet-title"
+      aria-hidden="false"
+      style="transform: translate3d(0, 0px, 0);"
+    >
+      <div class="sheet-head" id="sheet-head">
+        <div class="grabber-row" aria-hidden="true">
+          <div class="grabber"></div>
+        </div>
+        <div class="sheet-title-row">
+          <div class="sheet-heading-group">
+            <h2 class="sheet-title" id="sheet-title">Up next</h2>
+            <p class="sheet-sub" id="sheet-sub">5 tracks · 20 min left</p>
+          </div>
+          <div class="sheet-actions">
+            <button class="sheet-action" type="button" id="sheet-shuffle" aria-label="Shuffle queue" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+              </svg>
+              <span>Shuffle</span>
+            </button>
+            <button class="sheet-action" type="button" id="close-btn" aria-label="Close Up next">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="now-strip" id="now-strip">
+        <div class="now-thumb" id="now-thumb"></div>
+        <div class="now-info">
+          <div class="now-kicker">Now playing</div>
+          <div class="now-title" id="now-title">Glass Harbor</div>
+          <div class="now-artist" id="now-artist">Mara Solis</div>
+        </div>
+        <div class="eq is-playing" id="eq" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
+      <div class="queue-wrap">
+        <div class="queue-section-label">Coming up</div>
+        <ul class="queue" id="queue" aria-label="Upcoming tracks"></ul>
+        <div class="queue-fade" aria-hidden="true"></div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Track catalog with bespoke inline SVG art ---------- */
+  const TRACKS = [
+    {
+      id: 'glass-harbor',
+      title: 'Glass Harbor',
+      artist: 'Mara Solis',
+      album: 'Late Night Transit',
+      duration: 228,
+      accent: '#ff6e4a',
+      glow1: 'rgba(255, 110, 74, 0.44)',
+      glow2: 'rgba(84, 72, 186, 0.36)',
+      art: `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1b1433"/>
+              <stop offset="52%" stop-color="#6b2e5e"/>
+              <stop offset="100%" stop-color="#ff6e4a"/>
+            </linearGradient>
+            <radialGradient id="g1s" cx="50%" cy="46%" r="36%">
+              <stop offset="0%" stop-color="#ffd9a0"/>
+              <stop offset="60%" stop-color="#ff784f"/>
+              <stop offset="100%" stop-color="#ff784f" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="320" fill="url(#g1)"/>
+          <circle cx="160" cy="144" r="96" fill="url(#g1s)"/>
+          <circle cx="160" cy="144" r="56" fill="#ffd29d" fill-opacity="0.92"/>
+          <path d="M0 198 Q80 184 160 198 T320 198 L320 320 L0 320 Z" fill="#141022" fill-opacity="0.86"/>
+          <rect x="64" y="214" width="192" height="4" rx="2" fill="#ff9f72" fill-opacity="0.58"/>
+          <rect x="92" y="229" width="136" height="3.5" rx="1.75" fill="#ff9f72" fill-opacity="0.38"/>
+          <rect x="116" y="244" width="88" height="3" rx="1.5" fill="#ff9f72" fill-opacity="0.22"/>
+          <rect x="134" y="259" width="52" height="2.5" rx="1.25" fill="#ffd29d" fill-opacity="0.16"/>
+        </svg>`
+    },
+    {
+      id: 'sodium-lights',
+      title: 'Sodium Lights',
+      artist: 'Jun Park',
+      album: 'After the Rain',
+      duration: 252,
+      accent: '#4cd3c2',
+      glow1: 'rgba(76, 211, 194, 0.38)',
+      glow2: 'rgba(42, 74, 168, 0.42)',
+      art: `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#0d1b36"/>
+              <stop offset="55%" stop-color="#154c6b"/>
+              <stop offset="100%" stop-color="#4cd3c2"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="320" fill="url(#g2)"/>
+          <circle cx="96" cy="112" r="56" fill="#4cd3c2" fill-opacity="0.24"/>
+          <circle cx="96" cy="112" r="24" fill="#d9fff9" fill-opacity="0.92"/>
+          <circle cx="222" cy="164" r="78" fill="#ffb86b" fill-opacity="0.18"/>
+          <circle cx="222" cy="164" r="18" fill="#ffd5a6" fill-opacity="0.86"/>
+          <rect x="0" y="218" width="320" height="102" fill="#091324" fill-opacity="0.72"/>
+          <rect x="82" y="220" width="28" height="100" fill="#4cd3c2" fill-opacity="0.22"/>
+          <rect x="210" y="220" width="24" height="100" fill="#ffd5a6" fill-opacity="0.2"/>
+          <line x1="0" y1="218" x2="320" y2="218" stroke="#9bf2e7" stroke-opacity="0.4" stroke-width="2"/>
+        </svg>`
+    },
+    {
+      id: 'paper-lanterns',
+      title: 'Paper Lanterns',
+      artist: 'Tessa Lin',
+      album: 'Quiet Frequencies',
+      duration: 206,
+      accent: '#f5b041',
+      glow1: 'rgba(245, 176, 65, 0.42)',
+      glow2: 'rgba(176, 48, 62, 0.36)',
+      art: `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2b1218"/>
+              <stop offset="56%" stop-color="#8c2633"/>
+              <stop offset="100%" stop-color="#f09a3e"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="320" fill="url(#g3)"/>
+          <rect x="78" y="64" width="164" height="192" rx="82" fill="#f7c873" fill-opacity="0.22"/>
+          <rect x="108" y="88" width="104" height="144" rx="52" fill="#ffe1a6" fill-opacity="0.9"/>
+          <line x1="160" y1="0" x2="160" y2="88" stroke="#ffe1a6" stroke-opacity="0.45" stroke-width="2"/>
+          <line x1="108" y1="136" x2="212" y2="136" stroke="#b5442e" stroke-opacity="0.28" stroke-width="3"/>
+          <line x1="108" y1="164" x2="212" y2="164" stroke="#b5442e" stroke-opacity="0.28" stroke-width="3"/>
+          <line x1="112" y1="192" x2="208" y2="192" stroke="#b5442e" stroke-opacity="0.28" stroke-width="3"/>
+          <rect x="142" y="232" width="36" height="8" rx="4" fill="#3a161c"/>
+        </svg>`
+    },
+    {
+      id: 'velvet-static',
+      title: 'Velvet Static',
+      artist: 'Kairo & Co.',
+      album: 'Cassette Drift',
+      duration: 281,
+      accent: '#d96bff',
+      glow1: 'rgba(217, 107, 255, 0.40)',
+      glow2: 'rgba(72, 34, 138, 0.44)',
+      art: `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#140c29"/>
+              <stop offset="50%" stop-color="#4e1d7a"/>
+              <stop offset="100%" stop-color="#d96bff"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="320" fill="url(#g4)"/>
+          <circle cx="160" cy="160" r="118" fill="none" stroke="#f0c8ff" stroke-opacity="0.18" stroke-width="2"/>
+          <circle cx="160" cy="160" r="92" fill="none" stroke="#f0c8ff" stroke-opacity="0.26" stroke-width="2"/>
+          <circle cx="160" cy="160" r="66" fill="#170c2e" fill-opacity="0.78"/>
+          <circle cx="160" cy="160" r="42" fill="#e694ff" fill-opacity="0.88"/>
+          <circle cx="160" cy="160" r="14" fill="#180d2f"/>
+          <path d="M0 248 C80 210 120 276 200 232 C250 206 286 228 320 212 L320 320 L0 320 Z" fill="#0d061a" fill-opacity="0.58"/>
+        </svg>`
+    },
+    {
+      id: 'sunday-ferry',
+      title: 'Sunday Ferry',
+      artist: 'Owen Hale',
+      album: 'Coastal Notes',
+      duration: 199,
+      accent: '#7cd992',
+      glow1: 'rgba(124, 217, 146, 0.36)',
+      glow2: 'rgba(46, 102, 118, 0.38)',
+      art: `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#193b42"/>
+              <stop offset="56%" stop-color="#3c8276"/>
+              <stop offset="100%" stop-color="#bce8c6"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="320" fill="url(#g5)"/>
+          <circle cx="224" cy="96" r="44" fill="#eefbe9" fill-opacity="0.88"/>
+          <path d="M0 192 C70 154 148 164 220 186 C264 200 296 196 320 188 L320 320 L0 320 Z" fill="#16383a" fill-opacity="0.82"/>
+          <path d="M0 226 C90 210 190 242 320 218 L320 320 L0 320 Z" fill="#0f282b" fill-opacity="0.9"/>
+          <line x1="68" y1="252" x2="210" y2="252" stroke="#bce8c6" stroke-opacity="0.34" stroke-width="3" stroke-linecap="round"/>
+          <line x1="126" y1="270" x2="252" y2="270" stroke="#bce8c6" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+    },
+    {
+      id: 'subway-echo',
+      title: 'Subway Echo',
+      artist: 'Nadiya',
+      album: 'Midnight Loop',
+      duration: 304,
+      accent: '#7aa2ff',
+      glow1: 'rgba(122, 162, 255, 0.42)',
+      glow2: 'rgba(66, 48, 168, 0.42)',
+      art: `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g6" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0d1024"/>
+              <stop offset="55%" stop-color="#22357a"/>
+              <stop offset="100%" stop-color="#7aa2ff"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="320" fill="url(#g6)"/>
+          <path d="M44 320 L44 162 A116 116 0 0 1 276 162 L276 320" fill="none" stroke="#dce6ff" stroke-opacity="0.22" stroke-width="18"/>
+          <path d="M84 320 L84 166 A76 76 0 0 1 236 166 L236 320" fill="none" stroke="#dce6ff" stroke-opacity="0.44" stroke-width="14"/>
+          <path d="M122 320 L122 172 A38 38 0 0 1 198 172 L198 320" fill="#dbe6ff" fill-opacity="0.88"/>
+        </svg>`
+    }
+  ];
+
+  /* ---------- DOM references ---------- */
+  const root = document.documentElement;
+  const player = document.getElementById('player');
+  const sheet = document.getElementById('sheet');
+  const sheetHead = document.getElementById('sheet-head');
+  const nowStrip = document.getElementById('now-strip');
+  const backdrop = document.getElementById('backdrop');
+  const openBtn = document.getElementById('open');
+  const closeBtn = document.getElementById('close-btn');
+  const collapseHint = document.getElementById('collapse-hint');
+  const openCount = document.getElementById('open-count');
+  const sheetSub = document.getElementById('sheet-sub');
+  const queueEl = document.getElementById('queue');
+
+  const artFrame = document.getElementById('art-frame');
+  const albumName = document.getElementById('album-name');
+  const trackTitle = document.getElementById('track-title');
+  const trackArtist = document.getElementById('track-artist');
+  const favBtn = document.getElementById('fav-btn');
+  const nowThumb = document.getElementById('now-thumb');
+  const nowTitle = document.getElementById('now-title');
+  const nowArtist = document.getElementById('now-artist');
+  const eq = document.getElementById('eq');
+
+  const scrub = document.getElementById('scrub');
+  const scrubFill = document.getElementById('scrub-fill');
+  const scrubThumb = document.getElementById('scrub-thumb');
+  const timeElapsed = document.getElementById('time-elapsed');
+  const timeRemaining = document.getElementById('time-remaining');
+
+  const playBtn = document.getElementById('play-btn');
+  const playIcon = document.getElementById('play-icon');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const shuffleBtn = document.getElementById('shuffle-btn');
+  const sheetShuffleBtn = document.getElementById('sheet-shuffle');
+  const repeatBtn = document.getElementById('repeat-btn');
+
+  /* ---------- App state ---------- */
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const favorites = new Set(['glass-harbor']);
+  let currentTrack = TRACKS[0];
+  let queue = TRACKS.slice(1);
+  let isPlaying = true;
+  let isShuffle = false;
+  let isRepeat = false;
+  let elapsed = 74;
+  let isScrubbing = false;
+
+  /* ---------- Utilities ---------- */
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  }
+
+  function rubberBand(raw) {
+    // Smooth logarithmic-like resistance when pulling up past y = 0
+    return -44 * (1 - Math.exp(raw / 135));
+  }
+
+  /* ---------- Player rendering ---------- */
+  function renderPlayer() {
+    root.style.setProperty('--accent', currentTrack.accent);
+    root.style.setProperty('--glow-1', currentTrack.glow1);
+    root.style.setProperty('--glow-2', currentTrack.glow2);
+
+    albumName.textContent = currentTrack.album;
+    trackTitle.textContent = currentTrack.title;
+    trackArtist.textContent = currentTrack.artist;
+    artFrame.innerHTML = currentTrack.art;
+    artFrame.setAttribute('aria-label', `${currentTrack.title} album artwork`);
+
+    nowThumb.innerHTML = currentTrack.art;
+    nowTitle.textContent = currentTrack.title;
+    nowArtist.textContent = currentTrack.artist;
+
+    const liked = favorites.has(currentTrack.id);
+    favBtn.classList.toggle('is-active', liked);
+    favBtn.setAttribute('aria-pressed', String(liked));
+    const heartPath = favBtn.querySelector('path');
+    heartPath.setAttribute('fill', liked ? 'currentColor' : 'none');
+
+    scrub.setAttribute('aria-valuemax', String(currentTrack.duration));
+    updateProgress();
+    renderPlayState();
+  }
+
+  function renderPlayState() {
+    player.classList.toggle('is-playing', isPlaying);
+    eq.classList.toggle('is-playing', isPlaying);
+    playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+    playIcon.innerHTML = isPlaying
+      ? '<rect x="6" y="4.5" width="4.4" height="15" rx="1.6"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.6"/>'
+      : '<path d="M8 5.2a1.1 1.1 0 0 1 1.66-.95l10.2 6.8a1.1 1.1 0 0 1 0 1.9l-10.2 6.8A1.1 1.1 0 0 1 8 18.8V5.2z"/>';
+  }
+
+  function updateProgress() {
+    const pct = clamp((elapsed / currentTrack.duration) * 100, 0, 100);
+    scrubFill.style.width = `${pct}%`;
+    scrubThumb.style.left = `${pct}%`;
+    scrub.setAttribute('aria-valuenow', String(Math.floor(elapsed)));
+    timeElapsed.textContent = formatTime(elapsed);
+    timeRemaining.textContent = `-${formatTime(currentTrack.duration - elapsed)}`;
+  }
+
+  function renderQueue() {
+    const totalSeconds = queue.reduce((sum, t) => sum + t.duration, 0);
+    const mins = Math.max(0, Math.round(totalSeconds / 60));
+    openCount.textContent = String(queue.length);
+    sheetSub.textContent = queue.length === 0
+      ? 'Queue is empty'
+      : `${queue.length} ${queue.length === 1 ? 'track' : 'tracks'} · ${mins} min left`;
+
+    queueEl.innerHTML = '';
+
+    if (queue.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'queue-empty';
+      empty.innerHTML = 'Nothing else lined up yet.<br><button type="button" class="reset-btn" id="restore-queue">Restore album queue</button>';
+      queueEl.appendChild(empty);
+      const restoreBtn = empty.querySelector('#restore-queue');
+      restoreBtn.addEventListener('click', () => {
+        queue = TRACKS.filter(t => t.id !== currentTrack.id);
+        renderQueue();
+      });
+      return;
+    }
+
+    queue.forEach((track, index) => {
+      const li = document.createElement('li');
+      li.className = 'queue-item';
+      li.setAttribute('tabindex', '0');
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `Play ${track.title} by ${track.artist}`);
+      li.dataset.index = String(index);
+      li.innerHTML = `
+        <div class="q-thumb" aria-hidden="true">${track.art}</div>
+        <div class="q-meta">
+          <div class="q-title">${track.title}</div>
+          <div class="q-sub">${track.artist}</div>
+        </div>
+        <span class="q-dur">${formatTime(track.duration)}</span>
+        <button class="q-remove" type="button" aria-label="Remove ${track.title} from queue" data-remove="${index}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      `;
+      queueEl.appendChild(li);
+    });
+  }
+
+  function playTrack(track, nextQueue) {
+    currentTrack = track;
+    if (nextQueue) queue = nextQueue;
+    elapsed = 0;
+    isPlaying = true;
+    renderPlayer();
+    renderQueue();
+  }
+
+  function playNext() {
+    if (queue.length === 0) {
+      if (isRepeat) {
+        elapsed = 0;
+        updateProgress();
+      } else {
+        isPlaying = false;
+        elapsed = 0;
+        updateProgress();
+        renderPlayState();
+      }
+      return;
+    }
+    const next = queue[0];
+    const rest = queue.slice(1);
+    rest.push(currentTrack);
+    playTrack(next, rest);
+  }
+
+  function playPrev() {
+    if (elapsed > 4) {
+      elapsed = 0;
+      updateProgress();
+      return;
+    }
+    if (queue.length === 0) {
+      elapsed = 0;
+      updateProgress();
+      return;
+    }
+    const prev = queue[queue.length - 1];
+    const rest = [currentTrack, ...queue.slice(0, -1)];
+    playTrack(prev, rest);
+  }
+
+  function toggleShuffle() {
+    isShuffle = !isShuffle;
+    shuffleBtn.classList.toggle('is-active', isShuffle);
+    shuffleBtn.setAttribute('aria-pressed', String(isShuffle));
+    sheetShuffleBtn.classList.toggle('is-active', isShuffle);
+    sheetShuffleBtn.setAttribute('aria-pressed', String(isShuffle));
+
+    if (isShuffle && queue.length > 1) {
+      const shuffled = queue.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      queue = shuffled;
+    } else if (!isShuffle) {
+      const idx = TRACKS.findIndex(t => t.id === currentTrack.id);
+      const ordered = [...TRACKS.slice(idx + 1), ...TRACKS.slice(0, idx)];
+      const present = new Set(queue.map(t => t.id));
+      queue = ordered.filter(t => present.has(t.id));
+    }
+    renderQueue();
+  }
+
+  /* ---------- Bottom sheet spring + drag engine ---------- */
+  let sheetHeight = sheet.offsetHeight || 620;
+  let closedY = sheetHeight + 24;
+  let currentY = 0; // 0 = open, closedY = closed
+  let isOpen = true;
+  let rafId = null;
+
+  // Drag tracking
+  let isDragging = false;
+  let suppressClickUntil = 0;
+  let activePointerId = null;
+  let dragStartClientY = 0;
+  let dragStartY = 0;
+  let samples = [];
+
+  function measureSheet() {
+    sheetHeight = sheet.offsetHeight || 620;
+    closedY = sheetHeight + 24;
+    if (!isDragging && rafId === null) {
+      applyPosition(isOpen ? 0 : closedY);
+    }
+  }
+
+  function applyPosition(y) {
+    currentY = y;
+    const progress = clamp(1 - y / sheetHeight, 0, 1);
+
+    sheet.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    backdrop.style.opacity = progress.toFixed(3);
+
+    const scale = 1 - 0.045 * progress;
+    const shiftY = -4 * progress;
+    player.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+  }
+
+  function stopAnimation() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function setSheetA11y(openState) {
+    isOpen = openState;
+    sheet.setAttribute('aria-hidden', String(!openState));
+    sheet.classList.toggle('is-closed', !openState);
+    if ('inert' in sheet) {
+      sheet.inert = !openState;
+    }
+    backdrop.classList.toggle('is-hidden', !openState);
+    openBtn.setAttribute('aria-expanded', String(openState));
+
+    if (!openState && sheet.contains(document.activeElement)) {
+      openBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function animateTo(targetOpen, initialVelocityPxPerMs = 0) {
+    stopAnimation();
+    const targetY = targetOpen ? 0 : closedY;
+    setSheetA11y(targetOpen);
+
+    if (prefersReducedMotion) {
+      applyPosition(targetY);
+      return;
+    }
+
+    let y = currentY;
+    let v = clamp(initialVelocityPxPerMs, -3.5, 3.5) * 1000; // px/s
+    const stiffness = targetOpen ? 390 : 440;
+    const damping = targetOpen ? 35 : 40;
+    let lastTime = performance.now();
+
+    function step(now) {
+      const frameDt = clamp((now - lastTime) / 1000, 0.001, 0.032);
+      lastTime = now;
+
+      // Two substeps for rock-solid spring stability across 60Hz/120Hz screens
+      const substeps = 2;
+      const dt = frameDt / substeps;
+      for (let i = 0; i < substeps; i++) {
+        const force = -stiffness * (y - targetY) - damping * v;
+        v += force * dt;
+        y += v * dt;
+      }
+
+      if (!targetOpen && y > closedY) {
+        y = closedY;
+        v = 0;
+      }
+
+      applyPosition(y);
+
+      if (Math.abs(y - targetY) < 0.4 && Math.abs(v) < 10) {
+        applyPosition(targetY);
+        rafId = null;
+        return;
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function recordSample(y) {
+    const t = performance.now();
+    samples.push({ y, t });
+    const cutoff = t - 110;
+    while (samples.length > 2 && samples[0].t < cutoff) {
+      samples.shift();
+    }
+  }
+
+  function computeVelocity() {
+    if (samples.length < 2) return 0;
+    const last = samples[samples.length - 1];
+    // If finger paused right before lift, ignore stale momentum
+    if (performance.now() - last.t > 90) return 0;
+    const first = samples[0];
+    const dt = last.t - first.t;
+    if (dt < 4) return 0;
+    return clamp((last.y - first.y) / dt, -3.5, 3.5);
+  }
+
+  function startDrag(clientY) {
+    stopAnimation();
+    isDragging = true;
+    sheet.classList.add('is-dragging');
+    dragStartClientY = clientY;
+    dragStartY = currentY;
+    samples = [];
+    recordSample(currentY);
+  }
+
+  function moveDrag(clientY) {
+    if (!isDragging) return;
+    const delta = clientY - dragStartClientY;
+    const raw = dragStartY + delta;
+    const nextY = raw < 0 ? rubberBand(raw) : Math.min(raw, closedY);
+    applyPosition(nextY);
+    recordSample(nextY);
+    if (Math.abs(delta) > 6) {
+      suppressClickUntil = performance.now() + 260;
+    }
+  }
+
+  function endDrag(cancelled = false) {
+    if (!isDragging) return;
+    isDragging = false;
+    sheet.classList.remove('is-dragging');
+    activePointerId = null;
+
+    if (cancelled) {
+      animateTo(isOpen, 0);
+      return;
+    }
+
+    const v = computeVelocity();
+    const shouldClose =
+      v > 0.42 ||
+      (v >= -0.42 && currentY > sheetHeight * 0.30);
+
+    animateTo(!shouldClose, v);
+  }
+
+  /* Pointer events on sheet header & now-playing strip (touch-action: none) */
+  function attachDirectDrag(el) {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.target.closest('button')) return;
+      activePointerId = e.pointerId;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      startDrag(e.clientY);
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!isDragging || e.pointerId !== activePointerId) return;
+      moveDrag(e.clientY);
+    });
+
+    el.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      endDrag(false);
+    });
+
+    el.addEventListener('pointercancel', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      endDrag(true);
+    });
+  }
+
+  attachDirectDrag(sheetHead);
+  attachDirectDrag(nowStrip);
+
+  /* Touch scroll-to-drag handoff inside the scrollable queue list */
+  let touchStartY = 0;
+  let touchActive = false;
+  let touchDecided = false;
+
+  queueEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touchActive = true;
+    touchDecided = false;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  queueEl.addEventListener('touchmove', (e) => {
+    if (!touchActive || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY;
+    const dy = y - touchStartY;
+
+    if (isDragging) {
+      e.preventDefault();
+      moveDrag(y);
+      return;
+    }
+
+    if (!touchDecided && Math.abs(dy) > 5) {
+      touchDecided = true;
+      if (dy > 0 && queueEl.scrollTop <= 0) {
+        e.preventDefault();
+        startDrag(y);
+      }
+    }
+  }, { passive: false });
+
+  queueEl.addEventListener('touchend', () => {
+    touchActive = false;
+    touchDecided = false;
+    if (isDragging) endDrag(false);
+  }, { passive: true });
+
+  queueEl.addEventListener('touchcancel', () => {
+    touchActive = false;
+    touchDecided = false;
+    if (isDragging) endDrag(true);
+  }, { passive: true });
+
+  /* Mouse / pen drag fallback inside queue when scrolled to top */
+  let mouseQueueDown = false;
+  let mouseQueueStartY = 0;
+
+  queueEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (e.button !== 0 || e.target.closest('button')) return;
+    if (queueEl.scrollTop > 0) return;
+    mouseQueueDown = true;
+    mouseQueueStartY = e.clientY;
+    activePointerId = e.pointerId;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!mouseQueueDown || e.pointerId !== activePointerId) return;
+    const dy = e.clientY - mouseQueueStartY;
+    if (!isDragging && dy > 6 && queueEl.scrollTop <= 0) {
+      startDrag(e.clientY);
+      return;
+    }
+    if (isDragging) {
+      moveDrag(e.clientY);
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (mouseQueueDown && e.pointerId === activePointerId) {
+      mouseQueueDown = false;
+      if (isDragging) endDrag(false);
+      else activePointerId = null;
+    }
+  });
+
+  window.addEventListener('pointercancel', (e) => {
+    if (mouseQueueDown && e.pointerId === activePointerId) {
+      mouseQueueDown = false;
+      if (isDragging) endDrag(true);
+      else activePointerId = null;
+    }
+  });
+
+  /* ---------- Sheet buttons & keyboard ---------- */
+  openBtn.addEventListener('click', () => {
+    animateTo(true, 0);
+  });
+
+  collapseHint.addEventListener('click', () => {
+    animateTo(!isOpen, 0);
+  });
+
+  closeBtn.addEventListener('click', () => {
+    animateTo(false, 0);
+  });
+
+  backdrop.addEventListener('click', () => {
+    if (isOpen) animateTo(false, 0);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen) {
+      animateTo(false, 0);
+    }
+  });
+
+  /* ---------- Queue interactions ---------- */
+  queueEl.addEventListener('click', (e) => {
+    if (performance.now() < suppressClickUntil) return;
+
+    const removeBtn = e.target.closest('[data-remove]');
+    if (removeBtn) {
+      e.stopPropagation();
+      const idx = Number(removeBtn.dataset.remove);
+      queue.splice(idx, 1);
+      renderQueue();
+      return;
+    }
+
+    const item = e.target.closest('.queue-item');
+    if (!item) return;
+    const idx = Number(item.dataset.index);
+    const chosen = queue[idx];
+    if (!chosen) return;
+    const after = queue.slice(idx + 1);
+    const before = queue.slice(0, idx);
+    playTrack(chosen, [...after, currentTrack, ...before]);
+  });
+
+  queueEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const item = e.target.closest('.queue-item');
+    if (!item || e.target.closest('[data-remove]')) return;
+    e.preventDefault();
+    item.click();
+  });
+
+  /* ---------- Transport & scrubber ---------- */
+  playBtn.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    renderPlayState();
+  });
+
+  nextBtn.addEventListener('click', playNext);
+  prevBtn.addEventListener('click', playPrev);
+  shuffleBtn.addEventListener('click', toggleShuffle);
+  sheetShuffleBtn.addEventListener('click', toggleShuffle);
+
+  repeatBtn.addEventListener('click', () => {
+    isRepeat = !isRepeat;
+    repeatBtn.classList.toggle('is-active', isRepeat);
+    repeatBtn.setAttribute('aria-pressed', String(isRepeat));
+  });
+
+  favBtn.addEventListener('click', () => {
+    if (favorites.has(currentTrack.id)) favorites.delete(currentTrack.id);
+    else favorites.add(currentTrack.id);
+    renderPlayer();
+  });
+
+  function scrubToClientX(clientX) {
+    const rect = scrub.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+    elapsed = ratio * currentTrack.duration;
+    updateProgress();
+  }
+
+  scrub.addEventListener('pointerdown', (e) => {
+    isScrubbing = true;
+    scrub.classList.add('is-dragging');
+    try {
+      scrub.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    scrubToClientX(e.clientX);
+  });
+
+  scrub.addEventListener('pointermove', (e) => {
+    if (!isScrubbing) return;
+    scrubToClientX(e.clientX);
+  });
+
+  function endScrub() {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    scrub.classList.remove('is-dragging');
+  }
+
+  scrub.addEventListener('pointerup', endScrub);
+  scrub.addEventListener('pointercancel', endScrub);
+
+  scrub.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      elapsed = Math.min(currentTrack.duration, elapsed + 5);
+      updateProgress();
+    } else if (e.key === 'ArrowLeft') {
+      elapsed = Math.max(0, elapsed - 5);
+      updateProgress();
+    }
+  });
+
+  /* Lightweight playback timer */
+  let lastTick = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    const dt = (now - lastTick) / 1000;
+    lastTick = now;
+    if (!isPlaying || isScrubbing) return;
+    elapsed += dt;
+    if (elapsed >= currentTrack.duration) {
+      if (isRepeat) {
+        elapsed = 0;
+      } else {
+        playNext();
+        return;
+      }
+    }
+    updateProgress();
+  }, 250);
+
+  /* Resize handling */
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(measureSheet);
+    ro.observe(sheet);
+  }
+  window.addEventListener('resize', measureSheet);
+
+  /* Initial boot — sheet starts open at y = 0 */
+  renderPlayer();
+  renderQueue();
+  measureSheet();
+  setSheetA11y(true);
+  applyPosition(0);
+})();
+</script>
+</body>
+</html>

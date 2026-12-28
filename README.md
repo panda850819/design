@@ -54,6 +54,16 @@ Each example has before and after screenshots and lists what the verify step cau
 - [Case cards: ink fill](examples/cases-ink-fill/README.md): a Next.js site, run by a small model.
 - [Case cards: before → after roll](examples/cases-before-after/README.md): the same site and request, run by a large model.
 
+## Design Library
+
+[`library/`](library/index.html) is a page of eight small interface details you can touch. Each one has a before and an after, how it works, when to use it, and the skill behind it. Two of them also carry a [test](library/exam/README.md): models built the same thing with and without the skill, and a program tried to break every answer.
+
+```sh
+python3 -m http.server 8790 --bind 127.0.0.1 -d library
+```
+
+Then open <http://localhost:8790/>.
+
 ## Works with other skills
 
 Other design skills can help with specific steps. All of them are optional. [references/skills.md](references/skills.md) shows where each one fits: [impeccable](https://github.com/pbakaus/impeccable), [emilkowalski/skills](https://github.com/emilkowalski/skills), [ibelick/skills](https://github.com/ibelick/skills), and Anthropic's `design` plugin.
@@ -68,4 +78,4 @@ python3 scripts/lint.py
 
 ## License
 
-MIT
+MIT. The fonts in `library/fonts` are under the SIL Open Font License; each has its licence next to it.

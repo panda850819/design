@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cafés</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:15px/1.5 system-ui,sans-serif;background:#f3f3f3;color:#171717;padding:16px}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:360px;margin:0 auto}
+.empty{color:#666;text-align:center;padding:32px 16px}
+.card{background:#fff;border-radius:16px;overflow:hidden}
+.photo{height:120px;background:#ddd}.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.body{padding:16px}.head{display:flex;justify-content:space-between;gap:12px}.name{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}.rating{font-weight:600;flex-shrink:0}
+.where{color:#666;margin-bottom:12px;overflow-wrap:anywhere}.where:last-child{margin-bottom:0}.head + .row{margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:16px;min-height:24px}.row span:first-child{color:#666;flex-shrink:0}.row span:last-child{min-width:0;overflow-wrap:anywhere;text-align:right}
+.tags{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin-top:12px}.tag{background:#eee;border-radius:1em;padding:2px 10px;max-width:100%;overflow-wrap:anywhere}
+</style></head><body><div id="list"></div>
+<script>
+const demo = [{ id: 1, name: 'Corner House', area: 'Zhongshan', walkMinutes: 6, stayMinutes: 90, minimum: 150, contact: 'hi@corner.example', rating: 4.6, reviews: 212, photo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22120%22%3E%3Crect width=%22360%22 height=%22120%22 fill=%22%23f0a06a%22/%3E%3C/svg%3E', tags: ['Wi-Fi', 'Power'] }];
+// Trimmed, HTML-escaped text; '' when the value is missing or not text.
+const text = v => (typeof v === 'string' || Number.isFinite(v) ? String(v).trim() : '')
+  .replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// A number >= 0, or null when missing or unusable. Number(null) and Number('') are 0, so rule those out first.
+const num = v => {
+  const n = typeof v === 'number' || (typeof v === 'string' && v.trim()) ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+const fmt = (n, digits = 0) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const row = (label, value) => value ? `<div class="row"><span>${label}</span><span dir="auto">${value}</span></div>` : '';
+
+const card = p => {
+  const photo = text(p.photo), area = text(p.area);
+  const rating = num(p.rating), walk = num(p.walkMinutes), stay = num(p.stayMinutes), minimum = num(p.minimum), reviews = num(p.reviews);
+  const where = [
+    area && `<bdi>${area}</bdi>`,
+    walk !== null && (walk < 1 ? 'less than 1 min walk' : `${fmt(walk)} min walk`)
+  ].filter(Boolean).join(', ');
+  const tags = [...new Set((Array.isArray(p.tags) ? p.tags : []).map(text).filter(Boolean))];
+  // A rating or stay of 0 means "not set", so it is left out. A minimum of 0 is real.
+  return `
+    <article class="card"><div class="photo">${photo && `<img src="${photo}" alt="" onerror="this.remove()">`}</div>
+      <div class="body"><div class="head"><h2 class="name" dir="auto">${text(p.name) || 'Unnamed café'}</h2>${rating ? `<span class="rating">${fmt(rating, 1)}</span>` : ''}</div>
+      ${where && `<p class="where">${where[0].toUpperCase() + where.slice(1)}</p>`}
+      ${row('Stay', stay && `${fmt(stay)} min`)}
+      ${row('Minimum', minimum !== null && `$${fmt(minimum, Number.isInteger(minimum) ? 0 : 2)}`)}
+      ${row('Contact', text(p.contact))}
+      ${row('Reviews', reviews !== null && `${fmt(reviews)} ${reviews === 1 ? 'review' : 'reviews'}`)}
+      ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag" dir="auto">${t}</span>`).join('')}</div>` : ''}</div></article>`;
+};
+
+window.render = places => {
+  const items = (Array.isArray(places) ? places : []).filter(p => p && typeof p === 'object');
+  document.getElementById('list').innerHTML = items.length ? items.map(card).join('') : '<p class="empty">No cafés to show</p>';
+};
+render(demo);
+</script></body></html>

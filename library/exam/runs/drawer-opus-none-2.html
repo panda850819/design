@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17352f">
+<title>Player</title>
+<style>
+  :root {
+    --cream: #f4eee1;
+    --ink: #1d211e;
+    --ink-soft: #62655c;
+    --top: calc(28px + env(safe-area-inset-top, 0px));
+    --mini: 112px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #0f1a17; }
+  body {
+    position: fixed; inset: 0;
+    font: 400 16px/1.3 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+    color: var(--cream);
+    -webkit-user-select: none; user-select: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+  svg { display: block; }
+  :focus-visible { outline: 3px solid #f0b64a; outline-offset: 2px; }
+
+  .app {
+    position: relative; height: 100vh; height: 100dvh;
+    max-width: 430px; margin: 0 auto; overflow: hidden;
+    background: #17352f; transition: background-color .5s;
+  }
+
+  /* Player */
+  #art {
+    position: absolute; z-index: 1;
+    top: calc(48px + env(safe-area-inset-top, 0px)); left: 0; right: 0; margin: 0 auto;
+    width: min(calc(100% - 56px), 40vh); aspect-ratio: 1;
+    border-radius: 20px; overflow: hidden;
+    transform-origin: 0 0; will-change: transform;
+  }
+  #art svg { width: 100%; height: 100%; }
+
+  #full {
+    position: absolute; left: 28px; right: 28px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    top: calc(48px + env(safe-area-inset-top, 0px) + min(100vw - 56px, 374px, 40vh) + 24px);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .title { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .artist { font-size: 17px; opacity: .78; margin-top: 4px; }
+  .title, .artist, .mini b, .mini span, .row b, .row small {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  #seek {
+    -webkit-appearance: none; appearance: none; display: block;
+    width: 100%; height: 44px; background: none; cursor: pointer; touch-action: none;
+    --track: linear-gradient(to right, var(--cream) var(--f, 0%), rgba(244,238,225,.26) var(--f, 0%));
+  }
+  #seek::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
+  #seek::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+  #seek::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px;
+    border-radius: 50%; background: var(--cream);
+  }
+  #seek::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--cream); }
+  .times { display: flex; justify-content: space-between; font-size: 13px; opacity: .78; margin-top: -8px; font-variant-numeric: tabular-nums; }
+
+  .controls { display: flex; align-items: center; justify-content: center; gap: 28px; }
+  .controls button, .mini button, #open { transition: transform .15s ease-out; }
+  .controls button:active, .mini button:active { transform: scale(.92); }
+  .skip { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; }
+  .play { display: grid; place-items: center; border-radius: 50%; background: var(--cream); color: var(--ink); }
+  .controls .play { width: 76px; height: 76px; }
+  .play svg { width: 24px; height: 24px; }
+  .controls .play svg { width: 34px; height: 34px; }
+
+  #open {
+    display: flex; align-items: center; gap: 12px; width: 100%; height: 56px; padding: 0 18px;
+    border-radius: 16px; background: rgba(244,238,225,.13); text-align: left;
+  }
+  #open:active { transform: scale(.98); }
+  #open b { font-weight: 650; flex: none; }
+  #open span { flex: 1; min-width: 0; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Compact now-playing, shown above the open sheet */
+  .mini {
+    position: absolute; top: var(--top); left: 24px; right: 24px; height: var(--mini);
+    padding-left: calc(var(--mini) + 16px);
+    display: flex; align-items: center; gap: 12px; will-change: transform, opacity;
+  }
+  .mini div { flex: 1; min-width: 0; }
+  .mini b { display: block; font-size: 19px; letter-spacing: -.01em; }
+  .mini span { display: block; font-size: 15px; opacity: .78; margin-top: 2px; }
+  .mini .play { width: 52px; height: 52px; flex: none; }
+
+  /* Sheet */
+  #sheet {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
+    top: calc(var(--top) + var(--mini) + 28px);
+    display: flex; flex-direction: column;
+    background: var(--cream); color: var(--ink);
+    border-radius: 26px 26px 0 0;
+    transform: translate3d(0, 0, 0); will-change: transform;
+  }
+  /* Keeps the bottom edge covered when the sheet is stretched upward */
+  #sheet::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: 240px; background: inherit; }
+  #head { flex: none; touch-action: none; cursor: grab; padding-bottom: 12px; }
+  #sheet.dragging, #sheet.dragging * { cursor: grabbing; }
+  #grab { display: grid; place-items: center; width: 100%; height: 44px; touch-action: none; cursor: inherit; border-radius: 26px 26px 0 0; }
+  #grab:focus-visible { outline-offset: -5px; outline-color: #a2481f; }
+  #grab i { width: 44px; height: 5px; border-radius: 3px; background: #a9a797; transition: transform .2s, background-color .2s; }
+  .dragging #grab i { transform: scaleX(1.25); background: #6f7065; }
+  .headline { display: flex; align-items: baseline; justify-content: space-between; padding: 0 24px; }
+  h2 { font-size: 24px; letter-spacing: -.02em; line-height: 1.2; }
+  #count { font-size: 14px; color: var(--ink-soft); }
+
+  #list {
+    flex: 1; min-height: 0; overflow-y: auto; list-style: none;
+    overscroll-behavior: none; touch-action: pan-y;
+    padding: 0 12px calc(20px + env(safe-area-inset-bottom, 0px));
+    scrollbar-width: none;
+  }
+  #list::-webkit-scrollbar { display: none; }
+  .row {
+    display: flex; align-items: center; gap: 14px; width: 100%; height: 68px; padding: 0 12px;
+    text-align: left; border-radius: 14px; touch-action: pan-y; transition: background-color .15s;
+  }
+  .row:focus-visible { outline-offset: -3px; outline-color: #a2481f; }
+  #sheet:not(.dragging) .row:active { background: rgba(29,33,30,.08); }
+  .row svg { width: 50px; height: 50px; border-radius: 8px; flex: none; }
+  .row div { flex: 1; min-width: 0; }
+  .row b { display: block; font-weight: 600; }
+  .row small { display: block; font-size: 14px; color: var(--ink-soft); margin-top: 1px; }
+  .row time { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <div id="art" aria-hidden="true"></div>
+
+  <section id="full" aria-label="Now playing">
+    <div>
+      <h1 class="title" data-title></h1>
+      <p class="artist" data-artist></p>
+    </div>
+    <div>
+      <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek">
+      <div class="times"><span id="now"></span><span id="left"></span></div>
+    </div>
+    <div class="controls">
+      <button class="skip" id="prev" aria-label="Previous song">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5h2.4v14H5zM20 5.6v12.8a.6.6 0 0 1-.94.5L9.6 12.5a.6.6 0 0 1 0-1l9.46-6.4a.6.6 0 0 1 .94.5z"/></svg>
+      </button>
+      <button class="play" data-play></button>
+      <button class="skip" id="next" aria-label="Next song">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5H19v14h-2.4zM4 5.6v12.8a.6.6 0 0 0 .94.5l9.46-6.4a.6.6 0 0 0 0-1L4.94 5.1a.6.6 0 0 0-.94.5z"/></svg>
+      </button>
+    </div>
+    <button id="open" aria-controls="sheet" aria-expanded="true">
+      <b>Up next</b><span id="peek"></span>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 10 7l5.5 5.5"/></svg>
+    </button>
+  </section>
+
+  <section class="mini" id="mini" aria-label="Now playing">
+    <div><b data-title></b><span data-artist></span></div>
+    <button class="play" data-play></button>
+  </section>
+
+  <section id="sheet" aria-labelledby="sheet-title">
+    <header id="head">
+      <button id="grab" aria-label="Close Up next"><i></i></button>
+      <div class="headline"><h2 id="sheet-title">Up next</h2><span id="count"></span></div>
+    </header>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = s => document.querySelectorAll(s);
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const app = $('app'), art = $('art'), full = $('full'), mini = $('mini');
+  const sheet = $('sheet'), head = $('head'), list = $('list');
+  const openBtn = $('open'), grab = $('grab'), seek = $('seek');
+
+  /* ---------- Music ---------- */
+  // title, artist, seconds, cover design, cover colours, player background
+  const queue = [
+    ['Harbour Lights', 'Mara Ellison', 228, 0, ['#e9c46a', '#d1522f', '#1f5a50'], '#17352f'],
+    ['Slow Tram Home', 'The Paper Kites Club', 251, 1, ['#dfe3d3', '#2f5d8a', '#e2703a'], '#1c3147'],
+    ['Salt on the Window', 'Ines Okafor', 197, 2, ['#c9432f', '#f3d9b1', '#5a1f1c'], '#481d1a'],
+    ['Copper Wire', 'Low Meridian', 214, 3, ['#263238', '#e08e45', '#f1e3c6'], '#27333a'],
+    ['Eleven Swans', 'Juno Hartley', 263, 1, ['#f2c9bd', '#8c2f39', '#2d4739'], '#4a2027'],
+    ['Paper Lanterns', 'Kei Morrow', 186, 0, ['#f4e4c1', '#e0533d', '#2b3a55'], '#232f45'],
+    ['Half a Mile of Rain', 'Dovetail', 239, 3, ['#9dbfaf', '#1f4b4a', '#f4eee1'], '#1a3f3e'],
+    ['Orchard Road', 'Mara Ellison', 204, 2, ['#5b7f3a', '#f1d36b', '#2c4320'], '#2b3f21'],
+    ['The Last Matinee', 'Vera Lund', 277, 0, ['#d9a5a0', '#f6ead7', '#6b2d3c'], '#47202b'],
+    ['Quiet Machinery', 'Low Meridian', 232, 1, ['#d8d0bd', '#3a3d36', '#c98a1b'], '#33352f'],
+    ['Blue Kitchen', 'Ines Okafor', 178, 2, ['#2d6187', '#eef0e4', '#163449'], '#173a51'],
+    ['North of Here', 'Dovetail', 296, 3, ['#e6b655', '#7a3b1d', '#f7ecd2'], '#4d2917']
+  ].map(([title, artist, secs, art, c, bg]) => ({ title, artist, secs, art, c, bg }));
+
+  const designs = [
+    ([, a, b]) => `<circle cx="50" cy="46" r="27" fill="${a}"/><path d="M0 56h100v44H0z" fill="${b}"/><path d="M27 63h46v4H27zM33 73h34v4H33zM40 83h20v4H40z" fill="${a}"/>`,
+    ([, a, b]) => `<path d="M0 50A50 50 0 0 1 50 0v50zM50 50h50a50 50 0 0 1-50 50z" fill="${a}"/><path d="M50 0a50 50 0 0 0 50 50V0z" fill="${b}"/><circle cx="25" cy="75" r="16" fill="${b}"/>`,
+    ([bg, a, b]) => `<circle cx="50" cy="100" r="78" fill="${b}"/><circle cx="50" cy="100" r="61" fill="${a}"/><circle cx="50" cy="100" r="44" fill="${bg}"/><circle cx="50" cy="100" r="27" fill="${a}"/><circle cx="80" cy="18" r="7" fill="${a}"/>`,
+    ([, a, b]) => `<path d="M-10 78 78-10h22L-10 100zM12 100 100 12v22L34 100z" fill="${a}"/><path d="M56 100l44-44v22l-22 22z" fill="${b}"/><circle cx="24" cy="24" r="12" fill="${b}"/>`
+  ];
+  const cover = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="${t.c[0]}"/>${designs[t.art](t.c)}</svg>`;
+  const icon = {
+    play: '<svg width="45%" height="45%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.9v16.2a.9.9 0 0 0 1.38.76l12.7-8.1a.9.9 0 0 0 0-1.52L7.38 3.14A.9.9 0 0 0 6 3.9z"/></svg>',
+    pause: '<svg width="45%" height="45%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="3.5" width="5" height="17" rx="1.2"/><rect x="14" y="3.5" width="5" height="17" rx="1.2"/></svg>'
+  };
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  let playing = false, pos = 72, last = 0;
+
+  function drawTime() {
+    const t = queue[0];
+    seek.max = t.secs;
+    seek.value = pos;
+    seek.style.setProperty('--f', pos / t.secs * 100 + '%');
+    seek.setAttribute('aria-valuetext', `${fmt(pos)} of ${fmt(t.secs)}`);
+    $('now').textContent = fmt(pos);
+    $('left').textContent = fmt(t.secs);
+  }
+  function drawPlay() {
+    all('[data-play]').forEach(b => {
+      b.innerHTML = playing ? icon.pause : icon.play;
+      b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    });
+  }
+  function drawTrack() {
+    const t = queue[0], rest = queue.slice(1);
+    all('[data-title]').forEach(e => e.textContent = t.title);
+    all('[data-artist]').forEach(e => e.textContent = t.artist);
+    art.innerHTML = cover(t);
+    app.style.backgroundColor = t.bg;
+    $('peek').textContent = rest[0].title;
+    $('count').textContent = `${rest.length} songs, ${Math.round(rest.reduce((n, r) => n + r.secs, 0) / 60)} min`;
+    const hadFocus = list.contains(document.activeElement);
+    list.innerHTML = rest.map((r, i) =>
+      `<li><button class="row" data-i="${i + 1}">${cover(r)}<div><b>${r.title}</b><small>${r.artist}</small></div><time>${fmt(r.secs)}</time></button></li>`).join('');
+    list.scrollTop = 0;
+    if (hadFocus) list.querySelector('button').focus({ preventScroll: true });
+    drawTime();
+  }
+  // Songs that are skipped go to the back of the queue.
+  function skip(n) {
+    queue.push(...queue.splice(0, n));
+    pos = 0;
+    drawTrack();
+  }
+  setInterval(() => {
+    const now = performance.now(), dt = (now - last) / 1000;
+    last = now;
+    if (!playing) return;
+    pos += dt;
+    if (pos >= queue[0].secs) skip(1); else drawTime();
+  }, 250);
+
+  all('[data-play]').forEach(b => b.addEventListener('click', () => { playing = !playing; last = performance.now(); drawPlay(); }));
+  $('next').addEventListener('click', () => skip(1));
+  $('prev').addEventListener('click', () => {
+    if (pos > 3) { pos = 0; drawTime(); } else skip(queue.length - 1);
+  });
+  seek.addEventListener('input', () => { pos = +seek.value; drawTime(); });
+  list.addEventListener('click', e => {
+    const row = e.target.closest('.row');
+    if (!row) return;
+    playing = true; last = performance.now();
+    drawPlay();
+    skip(+row.dataset.i);
+  });
+
+  /* ---------- Sheet ----------
+     y is the sheet's offset in px: 0 is open, H is closed.
+     Everything on screen is derived from y, so a drag, a spring and an
+     interrupted spring all look the same to the rest of the page. */
+  const FLICK = 0.4;          // px/ms: faster than this, direction decides
+  const CLOSE_AT = 0.4;       // otherwise, fraction of H past which it closes
+  const STRETCH = 60;         // px limit of the pull above fully open
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let H = 1, y = 0, isOpen = true, raf = 0, drag = null, swallowClick = false;
+  let g = { x: 0, y: 0, s: 1, w: 0 };
+
+  function measure() {
+    H = sheet.offsetHeight;
+    const slot = mini.offsetHeight;
+    g = {
+      x: mini.offsetLeft - art.offsetLeft,
+      y: mini.offsetTop - art.offsetTop,
+      s: slot / art.offsetWidth,
+      w: art.offsetLeft + art.offsetWidth - mini.offsetLeft - slot
+    };
+  }
+  function render() {
+    const p = clamp(1 - y / H, 0, 1);
+    sheet.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    art.style.transform = `translate3d(${g.x * p}px, ${g.y * p}px, 0) scale(${1 + (g.s - 1) * p})`;
+    full.style.opacity = clamp(1 - p * 1.8, 0, 1);
+    mini.style.opacity = clamp((p - .7) / .3, 0, 1);
+    mini.style.transform = `translate3d(${g.w * (1 - p)}px, 0, 0)`;
+  }
+  const stretch = d => STRETCH * d / (d + STRETCH / .55);
+  const unstretch = s => (STRETCH / .55) * s / (STRETCH - s);
+
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+
+  function rest() {
+    stop();
+    y = isOpen ? 0 : H;
+    render();
+    // Only once it is gone, so a closing sheet can still be caught.
+    sheet.style.visibility = isOpen ? '' : 'hidden';
+  }
+
+  // Critically damped spring, solved exactly so it is the same at 60 and 120 Hz.
+  // v is the release velocity in px/ms, so the sheet leaves the finger at its speed.
+  function settle(open, v = 0) {
+    stop();
+    isOpen = open;
+    sheet.style.visibility = '';
+    full.inert = open;
+    mini.inert = !open;
+    openBtn.setAttribute('aria-expanded', open);
+    const to = open ? 0 : H, k = calm.matches ? .05 : .0175;
+    const a = y - to, b = v + k * a, t0 = performance.now();
+    const step = now => {
+      const t = Math.max(0, now - t0), e = Math.exp(-k * t);
+      const d = (a + b * t) * e, vel = (b - k * (a + b * t)) * e;
+      y = to + d;
+      if ((!open && d > -.5) || (Math.abs(d) < .3 && Math.abs(vel) < .01)) return rest();
+      render();
+      raf = requestAnimationFrame(step);
+    };
+    if (Math.abs(a) < .3 && Math.abs(v) < .01) rest();
+    else raf = requestAnimationFrame(step);
+  }
+
+  function claim(id, atY) {
+    drag.on = true;
+    drag.from = atY;
+    swallowClick = true;
+    sheet.classList.add('dragging');
+    try { sheet.setPointerCapture(id); } catch (_) {}
+  }
+
+  // Decides whether this gesture belongs to the sheet or to the list.
+  function decide(cx, cy) {
+    if (!drag || drag.on) return;
+    const dx = cx - drag.x0, dy = cy - drag.y0;
+    if (drag.free) {
+      if (Math.abs(dy) >= 3) claim(drag.id, drag.y0);
+    } else if (dy >= 3 && dy > Math.abs(dx) && list.scrollTop <= 0) {
+      claim(drag.id, cy);     // start from here: no jump by the browser's touch slop
+    } else if (dy <= -3 || Math.abs(dx) > 8 || dy >= 3) {
+      drag = null;            // a scroll, or a sideways swipe
+    }
+  }
+
+  sheet.addEventListener('pointerdown', e => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    swallowClick = false;
+    const moving = raf !== 0;
+    stop();                   // catch it mid-flight, exactly where it is
+    drag = {
+      id: e.pointerId, x0: e.clientX, y0: e.clientY, from: e.clientY,
+      base: y < 0 ? -unstretch(Math.min(-y, STRETCH - 1)) : y,
+      free: moving || head.contains(e.target),
+      moving, on: false, trail: [{ t: e.timeStamp, y: e.clientY }]
+    };
+    if (moving) swallowClick = true;
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    decide(e.clientX, e.clientY);
+    if (!drag || !drag.on) return;
+    drag.trail.push({ t: e.timeStamp, y: e.clientY });
+    if (drag.trail.length > 24) drag.trail.shift();
+    const raw = drag.base + e.clientY - drag.from;
+    y = raw < 0 ? -stretch(-raw) : Math.min(raw, H);
+    render();
+  });
+
+  // In the list, the browser would otherwise take a downward pull as a scroll.
+  sheet.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (drag && t) decide(t.clientX, t.clientY);
+    if (drag && drag.on && e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  function release(e, cancelled) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    sheet.classList.remove('dragging');
+    if (!d.on) {
+      if (d.moving) settle(isOpen);   // touched mid-flight without dragging
+      return;
+    }
+    // Speed over the last 80 ms only, so pausing before letting go means no flick.
+    const recent = d.trail.filter(s => e.timeStamp - s.t <= 80);
+    const a = recent[0], b = recent[recent.length - 1];
+    let v = !cancelled && a && b.t - a.t > 0 ? clamp((b.y - a.y) / (b.t - a.t), -5, 5) : 0;
+    const flick = Math.abs(v) > FLICK && Math.abs(b.y - d.y0) > 8;
+    const open = flick ? v < 0 : y < H * CLOSE_AT;
+    if (y < 0) v *= .3;
+    settle(open, v);
+  }
+  window.addEventListener('pointerup', e => release(e, false));
+  window.addEventListener('pointercancel', e => release(e, true));
+
+  // A drag that ends over a song must not play it. Keyboard clicks have detail 0.
+  sheet.addEventListener('click', e => {
+    if (swallowClick && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); }
+    swallowClick = false;
+  }, true);
+
+  function close() {
+    const inside = sheet.contains(document.activeElement);
+    settle(false);
+    if (inside) openBtn.focus({ preventScroll: true });
+  }
+  openBtn.addEventListener('click', () => {
+    settle(true);
+    grab.focus({ preventScroll: true });
+  });
+  grab.addEventListener('click', close);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && !drag) close(); });
+
+  window.addEventListener('resize', () => {
+    measure();
+    if (drag && drag.on) return;
+    if (raf) settle(isOpen); else rest();
+  });
+
+  drawPlay();
+  drawTrack();
+  measure();
+  settle(true);
+})();
+</script>
+</body>
+</html>
