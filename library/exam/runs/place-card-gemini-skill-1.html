@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cafés</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 system-ui,sans-serif;background:#f3f3f3;color:#171717;padding:16px}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:360px;margin:0 auto}
+.card{background:#fff;border-radius:16px;overflow:hidden;min-width:0}
+.photo{display:block;width:100%;height:120px;object-fit:cover;background:#ddd}
+.photo-fallback{display:flex;align-items:center;justify-content:center;color:#666;font-size:28px;font-weight:600;letter-spacing:.02em;user-select:none;overflow:hidden}
+.body{padding:16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.name{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.name.is-missing{color:#666;font-weight:500}
+.rating{font-weight:600;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.where{color:#666;margin-bottom:12px;overflow-wrap:anywhere}
+.where:last-child{margin-bottom:0}
+.walk{font-variant-numeric:tabular-nums}
+.head+.row{margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:24px}
+.row span:first-child{color:#666;flex-shrink:0;white-space:nowrap}
+.row span:last-child{min-width:0;text-align:end;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{background:#eee;border-radius:14px;padding:2px 10px;max-width:100%;overflow-wrap:anywhere}
+.empty{text-align:center;color:#666;padding:32px 16px}
+</style></head><body><div id="list"></div>
+<script>
+const demo = [{ id: 1, name: 'Corner House', area: 'Zhongshan', walkMinutes: 6, stayMinutes: 90, minimum: 150, contact: 'hi@corner.example', rating: 4.6, reviews: 212, photo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22120%22%3E%3Crect width=%22360%22 height=%22120%22 fill=%22%23f0a06a%22/%3E%3C/svg%3E', tags: ['Wi-Fi', 'Power'] }];
+
+(() => {
+  const numberFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+  const ratingFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const currencyIntFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const currencyDecFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pluralRules = new Intl.PluralRules('en-US');
+  const graphemeSegmenter = typeof Intl !== 'undefined' && Intl.Segmenter
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : null;
+  const suffixRe = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+  const emojiRe = /\p{Extended_Pictographic}/u;
+  const rtlRe = /\p{Script=Arabic}|\p{Script=Hebrew}/u;
+
+  function cleanText(val) {
+    if (typeof val !== 'string') return '';
+    return val.replace(/\s+/g, ' ').trim();
+  }
+
+  function parseNumber(val) {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed === '') return null;
+      const n = Number(trimmed);
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  }
+
+  function normalizeZero(n) {
+    return Object.is(n, -0) || n === 0 ? 0 : n;
+  }
+
+  function formatCurrency(n) {
+    const rounded = Math.abs(n) < 1e13
+      ? Math.round((n + Math.sign(n) * Number.EPSILON) * 100) / 100
+      : n;
+    const safe = normalizeZero(rounded);
+    return Number.isInteger(safe) ? currencyIntFmt.format(safe) : currencyDecFmt.format(safe);
+  }
+
+  function safePhotoUrl(raw) {
+    if (typeof raw !== 'string') return null;
+    const url = raw.trim();
+    if (!url) return null;
+    if (/^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml)[;,]/i.test(url)) return url;
+    if (/^(https?:|blob:)/i.test(url)) return url;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url) || url.startsWith('//')) return null;
+    return url;
+  }
+
+  function firstGrapheme(str) {
+    if (!str) return '';
+    if (graphemeSegmenter) {
+      const next = graphemeSegmenter.segment(str)[Symbol.iterator]().next();
+      return next.done ? '' : next.value.segment;
+    }
+    return Array.from(str)[0] || '';
+  }
+
+  function getInitials(name) {
+    if (!name) return '';
+    const words = name.split(/\s+/).filter(Boolean);
+    while (words.length > 1 && suffixRe.test(words[words.length - 1])) {
+      words.pop();
+    }
+    if (words.length === 0) return '';
+    const first = firstGrapheme(words[0]);
+    if (words.length === 1 || emojiRe.test(first) || rtlRe.test(first)) {
+      return first.toLocaleUpperCase();
+    }
+    return (first + firstGrapheme(words[words.length - 1])).toLocaleUpperCase();
+  }
+
+  function createPhotoFallback(name) {
+    const box = document.createElement('div');
+    box.className = 'photo photo-fallback';
+    box.setAttribute('aria-hidden', 'true');
+    const initials = getInitials(name);
+    if (initials) {
+      const span = document.createElement('span');
+      span.dir = 'auto';
+      span.textContent = initials;
+      box.append(span);
+    }
+    return box;
+  }
+
+  function createRow(label, value, dir) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const k = document.createElement('span');
+    k.textContent = label;
+    const v = document.createElement('span');
+    v.dir = dir;
+    v.textContent = value;
+    row.append(k, v);
+    return row;
+  }
+
+  function createCard(p) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    if (p.id !== undefined && p.id !== null) {
+      card.dataset.id = String(p.id);
+    }
+
+    const name = cleanText(p.name);
+    const photoUrl = safePhotoUrl(p.photo);
+    if (photoUrl) {
+      const img = document.createElement('img');
+      img.className = 'photo';
+      img.src = photoUrl;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => {
+        img.replaceWith(createPhotoFallback(name));
+      }, { once: true });
+      card.append(img);
+    } else {
+      card.append(createPhotoFallback(name));
+    }
+
+    const body = document.createElement('div');
+    body.className = 'body';
+
+    const head = document.createElement('div');
+    head.className = 'head';
+
+    const title = document.createElement('h2');
+    title.className = name ? 'name' : 'name is-missing';
+    title.dir = 'auto';
+    title.textContent = name || 'Unnamed café';
+    head.append(title);
+
+    const rating = parseNumber(p.rating);
+    if (rating !== null) {
+      const ratingEl = document.createElement('span');
+      ratingEl.className = 'rating';
+      ratingEl.dir = 'ltr';
+      ratingEl.textContent = ratingFmt.format(normalizeZero(rating));
+      head.append(ratingEl);
+    }
+    body.append(head);
+
+    const area = cleanText(p.area);
+    const walk = parseNumber(p.walkMinutes);
+    if (area || walk !== null) {
+      const where = document.createElement('p');
+      where.className = 'where';
+      if (area) {
+        const areaBdi = document.createElement('bdi');
+        areaBdi.textContent = area;
+        where.append(areaBdi);
+      }
+      if (area && walk !== null) {
+        where.append(', ');
+      }
+      if (walk !== null) {
+        const walkEl = document.createElement('span');
+        walkEl.className = 'walk';
+        walkEl.textContent = `${numberFmt.format(normalizeZero(walk))} min walk`;
+        where.append(walkEl);
+      }
+      body.append(where);
+    }
+
+    const stay = parseNumber(p.stayMinutes);
+    if (stay !== null) {
+      body.append(createRow('Stay', `${numberFmt.format(normalizeZero(stay))} min`, 'ltr'));
+    }
+
+    const minimum = parseNumber(p.minimum);
+    if (minimum !== null) {
+      body.append(createRow('Minimum', formatCurrency(minimum), 'ltr'));
+    }
+
+    const contact = cleanText(p.contact);
+    if (contact) {
+      body.append(createRow('Contact', contact, 'auto'));
+    }
+
+    const reviews = parseNumber(p.reviews);
+    if (reviews !== null) {
+      const safeReviews = normalizeZero(reviews);
+      const word = pluralRules.select(safeReviews) === 'one' ? 'review' : 'reviews';
+      body.append(createRow('Reviews', `${numberFmt.format(safeReviews)} ${word}`, 'ltr'));
+    }
+
+    const tags = Array.isArray(p.tags)
+      ? p.tags.map(cleanText).filter(Boolean)
+      : [];
+    if (tags.length > 0) {
+      const tagsEl = document.createElement('div');
+      tagsEl.className = 'tags';
+      for (const t of tags) {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.dir = 'auto';
+        tag.textContent = t;
+        tagsEl.append(tag);
+      }
+      body.append(tagsEl);
+    }
+
+    card.append(body);
+    return card;
+  }
+
+  window.render = places => {
+    const list = document.getElementById('list');
+    if (!list) return;
+    const items = Array.isArray(places) ? places.filter(p => p && typeof p === 'object') : [];
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'No cafés to show.';
+      list.replaceChildren(empty);
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const p of items) {
+      frag.append(createCard(p));
+    }
+    list.replaceChildren(frag);
+  };
+})();
+
+render(demo);
+</script></body></html>

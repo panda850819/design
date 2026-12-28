@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Up next — Player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0e;
+      --surface: #16161e;
+      --surface-elevated: #1e1e28;
+      --surface-hover: #252532;
+      --ink: #f5f4f8;
+      --ink-muted: #9b99a8;
+      --ink-subtle: #6b6978;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #f08a4b;
+      --accent-soft: rgba(240, 138, 75, 0.16);
+      --art-a: #f08a4b;
+      --art-b: #9d4edd;
+      --art-c: #1a1026;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #060609;
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+      overscroll-behavior: none;
+    }
+
+    /* Background music player screen */
+    .player {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(120% 58% at 50% 18%, color-mix(in srgb, var(--art-a) 32%, transparent), transparent 68%),
+        radial-gradient(90% 50% at 85% 42%, color-mix(in srgb, var(--art-b) 24%, transparent), transparent 72%),
+        linear-gradient(180deg, #16131c 0%, #0b0a0f 60%, #09090d 100%);
+      transform-origin: center top;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn:focus-visible,
+    .pill-btn:focus-visible,
+    .chip:focus-visible,
+    .play-btn:focus-visible,
+    .track-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .playing-context {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .playing-context small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .playing-context span {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artwork-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      padding: 10px 6px 14px;
+    }
+
+    .artwork {
+      position: relative;
+      width: 100%;
+      max-width: 318px;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      background:
+        radial-gradient(circle at 28% 26%, color-mix(in srgb, var(--art-a) 95%, #fff 12%) 0%, transparent 52%),
+        radial-gradient(circle at 76% 72%, var(--art-b) 0%, transparent 58%),
+        linear-gradient(145deg, var(--art-c) 0%, #09080d 100%);
+    }
+
+    .artwork::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(12, 10, 18, 0.85) 0 12%, transparent 12.5%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 11px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0.72;
+    }
+
+    .artwork::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 32%, rgba(0, 0, 0, 0.25) 100%);
+      pointer-events: none;
+    }
+
+    .artwork-mark {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      z-index: 1;
+    }
+
+    .player-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .meta-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      margin: 4px 0 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .heart-btn[aria-pressed="true"] {
+      color: var(--accent);
+    }
+
+    /* Interactive scrubber */
+    .scrubber {
+      margin-bottom: 10px;
+    }
+
+    .scrubber-hit {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: visible;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 34%;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 34%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 120ms ease;
+    }
+
+    .scrubber-hit.dragging .scrubber-thumb {
+      transform: translate(-50%, -50%) scale(1.28);
+    }
+
+    .scrubber-times {
+      display: flex;
+      justify-content: space-between;
+      margin-top: -4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-subtle);
+    }
+
+    /* Transport */
+    .transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0 18px;
+    }
+
+    .transport .icon-btn {
+      width: 48px;
+      height: 48px;
+      color: var(--ink);
+    }
+
+    .transport .icon-btn.muted {
+      color: var(--ink-muted);
+    }
+
+    .transport .icon-btn[aria-pressed="true"] {
+      color: var(--accent);
+    }
+
+    .play-btn {
+      width: 70px;
+      height: 70px;
+      border: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      color: #0b0a0f;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      transition: transform 120ms ease, background-color 140ms ease;
+    }
+
+    .play-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Bottom bar hosting #open */
+    .player-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+    }
+
+    .output-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      height: 44px;
+      border-radius: 999px;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      min-width: 0;
+    }
+
+    .output-pill span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dimmed backdrop driven by sheet drag progress */
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(4, 4, 8, 0.56);
+      opacity: 1;
+      will-change: opacity;
+      touch-action: none;
+    }
+
+    /* Bottom sheet ("Up next") */
+    #sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: min(604px, calc(100% - 196px));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 -22px 60px rgba(0, 0, 0, 0.62);
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      touch-action: pan-x;
+    }
+
+    /* Skirt below sheet so rubber-band pull-up or bounce overshoot never shows a gap */
+    #sheet::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 180px;
+      background: var(--surface);
+      pointer-events: none;
+    }
+
+    #sheet[data-swiping] {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sheet-drag-zone {
+      flex-shrink: 0;
+      touch-action: pan-x;
+      cursor: grab;
+    }
+
+    #sheet[data-swiping] .sheet-drag-zone {
+      cursor: grabbing;
+    }
+
+    .handle-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding-top: 6px;
+    }
+
+    .handle {
+      width: 38px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      transition: background-color 140ms ease, width 140ms ease;
+    }
+
+    #sheet[data-swiping] .handle {
+      width: 44px;
+      background: rgba(255, 255, 255, 0.42);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 12px 12px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sheet-heading {
+      min-width: 0;
+    }
+
+    .sheet-heading h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .sheet-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px 8px;
+      flex-shrink: 0;
+      touch-action: pan-x;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      position: relative;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    /* Expand tap area to 44px height without changing visual layout */
+    .chip::before {
+      content: "";
+      position: absolute;
+      inset: -4px -2px;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: rgba(240, 138, 75, 0.35);
+      color: var(--accent);
+    }
+
+    .chip-spacer {
+      flex: 1;
+    }
+
+    .now-label {
+      padding: 8px 22px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      flex-shrink: 0;
+    }
+
+    .queue-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 4px 10px max(24px, env(safe-area-inset-bottom));
+      margin: 0;
+      list-style: none;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 62px;
+      padding: 7px 6px 7px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    .track-row[aria-current="true"] {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .track-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-row[aria-current="true"] .track-name {
+      color: var(--accent);
+    }
+
+    .track-sub {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-dur {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-subtle);
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+
+    .remove-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      color: var(--ink-subtle);
+    }
+
+    .empty-state {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 14px;
+    }
+
+    /* Gate all hover states to real fine-pointer hover devices */
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .remove-btn:hover {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .pill-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .chip:hover {
+        background: rgba(255, 255, 255, 0.09);
+        color: var(--ink);
+      }
+
+      .chip[aria-pressed="true"]:hover {
+        background: rgba(240, 138, 75, 0.22);
+        color: var(--accent);
+      }
+
+      .play-btn:hover {
+        background: #ffffff;
+      }
+
+      .track-row:hover {
+        background: var(--surface-hover);
+      }
+
+      .track-row[aria-current="true"]:hover {
+        background: rgba(255, 255, 255, 0.09);
+      }
+    }
+
+    /* Desktop preview framing */
+    @media (min-width: 480px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .app {
+        max-height: 844px;
+        border-radius: 36px;
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* Respect reduced motion for decorative transitions */
+    @media (prefers-reduced-motion: reduce) {
+      .icon-btn,
+      .pill-btn,
+      .chip,
+      .play-btn,
+      .handle,
+      .scrubber-thumb,
+      .track-row {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <main class="player" id="player" aria-label="Music player">
+      <header class="player-top">
+        <button class="icon-btn" type="button" id="collapse-player" aria-label="Library">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="playing-context">
+          <small>Playing from playlist</small>
+          <span>Late Night Analog</span>
+        </div>
+        <button class="icon-btn" type="button" aria-label="More options">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8"></circle>
+            <circle cx="12" cy="12" r="1.8"></circle>
+            <circle cx="19" cy="12" r="1.8"></circle>
+          </svg>
+        </button>
+      </header>
+
+      <div class="artwork-wrap">
+        <div class="artwork" id="artwork" role="img" aria-label="Album artwork">
+          <div class="artwork-mark">
+            <span id="artwork-album">Amber Drift</span>
+            <span>LP · 33</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="player-controls-block">
+        <div class="player-meta">
+          <div class="meta-text">
+            <h1 class="track-title" id="player-title">Glass Harbour</h1>
+            <p class="track-artist" id="player-artist">Mara Halvorsen</p>
+          </div>
+          <button class="icon-btn heart-btn" type="button" id="heart-btn" aria-label="Favorite track" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="scrubber">
+          <div class="scrubber-hit" id="scrubber-hit" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="242" aria-valuenow="82">
+            <div class="scrubber-track">
+              <div class="scrubber-fill" id="scrubber-fill"></div>
+              <div class="scrubber-thumb" id="scrubber-thumb"></div>
+            </div>
+          </div>
+          <div class="scrubber-times">
+            <span id="time-elapsed">1:22</span>
+            <span id="time-remaining">-2:40</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="icon-btn muted" type="button" id="player-shuffle" aria-label="Shuffle" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+          <button class="icon-btn" type="button" id="prev-btn" aria-label="Previous track">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="5" width="2.6" height="14" rx="1.2"></rect>
+              <path d="M18.6 5.6a1 1 0 0 0-1.55-.84l-8.8 6.4a1 1 0 0 0 0 1.68l8.8 6.4a1 1 0 0 0 1.55-.84V5.6z"></path>
+            </svg>
+          </button>
+          <button class="play-btn" type="button" id="play-btn" aria-label="Pause" aria-pressed="true">
+            <svg id="play-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4.5" width="4.4" height="15" rx="1.5"></rect>
+              <rect x="13.6" y="4.5" width="4.4" height="15" rx="1.5"></rect>
+            </svg>
+          </button>
+          <button class="icon-btn" type="button" id="next-btn" aria-label="Next track">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="16.4" y="5" width="2.6" height="14" rx="1.2"></rect>
+              <path d="M5.4 5.6a1 1 0 0 1 1.55-.84l8.8 6.4a1 1 0 0 1 0 1.68l-8.8 6.4a1 1 0 0 1-1.55-.84V5.6z"></path>
+            </svg>
+          </button>
+          <button class="icon-btn muted" type="button" id="player-repeat" aria-label="Repeat" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="player-bottom">
+          <div class="output-pill" aria-label="Audio output">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+            </svg>
+            <span>Studio Buds</span>
+          </div>
+
+          <button class="pill-btn" type="button" id="open" aria-controls="sheet" aria-expanded="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <circle cx="4" cy="6" r="1" fill="currentColor"></circle>
+              <circle cx="4" cy="12" r="1" fill="currentColor"></circle>
+              <circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+            </svg>
+            <span>Up next</span>
+            <span class="pill-count" id="open-count">8</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="false">
+      <div class="sheet-drag-zone" id="sheet-drag-zone">
+        <div class="handle-row">
+          <div class="handle" aria-hidden="true"></div>
+        </div>
+        <div class="sheet-header">
+          <div class="sheet-heading">
+            <h2 id="sheet-title">Up next</h2>
+            <p class="sheet-subtitle" id="sheet-subtitle">8 tracks · 29 min</p>
+          </div>
+          <button class="icon-btn" type="button" id="close" aria-label="Close Up next" data-no-drag>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-controls">
+        <button class="chip" type="button" id="sheet-shuffle" aria-pressed="false" data-no-drag>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+          </svg>
+          Shuffle
+        </button>
+        <button class="chip" type="button" id="sheet-repeat" aria-pressed="false" data-no-drag>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          Repeat
+        </button>
+        <div class="chip-spacer"></div>
+        <button class="chip" type="button" id="sheet-reset" hidden data-no-drag>Restore</button>
+      </div>
+
+      <div class="now-label">Queue</div>
+      <ul class="queue-list" id="queue-list" aria-label="Upcoming tracks"></ul>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const INITIAL_TRACKS = [
+        { id: 't1', title: 'Glass Harbour', artist: 'Mara Halvorsen', album: 'Amber Drift', dur: 242, a: '#f08a4b', b: '#9d4edd', c: '#1b1126' },
+        { id: 't2', title: 'Sodium Rain', artist: 'Kenji Takahashi', album: 'Night Ferries', dur: 214, a: '#38bdf8', b: '#6366f1', c: '#0d1829' },
+        { id: 't3', title: 'Paper Lanterns at 2AM', artist: 'Bramwell', album: 'Quiet Rooms', dur: 198, a: '#fb7185', b: '#f59e0b', c: '#26121b' },
+        { id: 't4', title: 'Slow Meridian', artist: 'Talia Okafor', album: 'Coastline Tape', dur: 266, a: '#34d399', b: '#0ea5e9', c: '#0c201d' },
+        { id: 't5', title: 'Static & Cedar', artist: 'Lowell Park', album: 'Cabin Echo', dur: 229, a: '#eab308', b: '#ea580c', c: '#21180d' },
+        { id: 't6', title: 'Platform Seven', artist: 'Nadia Benali', album: 'Midnight Line', dur: 205, a: '#a78bfa', b: '#ec4899', c: '#1a1127' },
+        { id: 't7', title: 'Cold Brew Waltz', artist: 'Hector Ruiz', album: 'Early Open', dur: 187, a: '#f97316', b: '#f43f5e', c: '#231312' },
+        { id: 't8', title: 'Last Tram Home', artist: 'Signe Lindholm', album: 'Nordic Dusk', dur: 251, a: '#60a5fa', b: '#14b8a6', c: '#0d1924' }
+      ];
+
+      const app = document.getElementById('app');
+      const player = document.getElementById('player');
+      const backdrop = document.getElementById('backdrop');
+      const sheet = document.getElementById('sheet');
+      const openBtn = document.getElementById('open');
+      const closeBtn = document.getElementById('close');
+      const queueList = document.getElementById('queue-list');
+      const sheetSubtitle = document.getElementById('sheet-subtitle');
+      const openCount = document.getElementById('open-count');
+      const sheetShuffle = document.getElementById('sheet-shuffle');
+      const sheetRepeat = document.getElementById('sheet-repeat');
+      const sheetReset = document.getElementById('sheet-reset');
+
+      const playerTitle = document.getElementById('player-title');
+      const playerArtist = document.getElementById('player-artist');
+      const artworkAlbum = document.getElementById('artwork-album');
+      const heartBtn = document.getElementById('heart-btn');
+      const playBtn = document.getElementById('play-btn');
+      const playIcon = document.getElementById('play-icon');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const playerShuffle = document.getElementById('player-shuffle');
+      const playerRepeat = document.getElementById('player-repeat');
+      const scrubberHit = document.getElementById('scrubber-hit');
+      const scrubberFill = document.getElementById('scrubber-fill');
+      const scrubberThumb = document.getElementById('scrubber-thumb');
+      const timeElapsed = document.getElementById('time-elapsed');
+      const timeRemaining = document.getElementById('time-remaining');
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function prefersReducedMotion() {
+        return reducedMotionQuery.matches;
+      }
+
+      // Music player state
+      let tracks = INITIAL_TRACKS.map((t) => Object.assign({}, t));
+      let currentTrackId = tracks[0].id;
+      let isPlaying = true;
+      let elapsedSec = 82;
+      let isLiked = false;
+      let shuffleOn = false;
+      let repeatOn = false;
+
+      // Sheet gesture & spring state
+      let isOpen = true;
+      let currentY = 0;
+      let sheetHeight = 604;
+      let closedY = 652;
+      let dismissThreshold = 250;
+      let animFrame = 0;
+      let dragState = null;
+      let pendingDrag = null;
+      let suppressClickUntil = 0;
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function currentTrack() {
+        return tracks.find((t) => t.id === currentTrackId) || tracks[0] || INITIAL_TRACKS[0];
+      }
+
+      function syncPlayerUI() {
+        const t = currentTrack();
+        playerTitle.textContent = t.title;
+        playerArtist.textContent = t.artist;
+        artworkAlbum.textContent = t.album;
+        document.documentElement.style.setProperty('--art-a', t.a);
+        document.documentElement.style.setProperty('--art-b', t.b);
+        document.documentElement.style.setProperty('--art-c', t.c);
+        scrubberHit.setAttribute('aria-valuemax', String(t.dur));
+        syncScrubberUI();
+      }
+
+      function syncScrubberUI() {
+        const t = currentTrack();
+        const clamped = Math.max(0, Math.min(t.dur, elapsedSec));
+        const pct = t.dur > 0 ? (clamped / t.dur) * 100 : 0;
+        scrubberFill.style.width = pct + '%';
+        scrubberThumb.style.left = pct + '%';
+        timeElapsed.textContent = formatTime(clamped);
+        timeRemaining.textContent = '-' + formatTime(t.dur - clamped);
+        scrubberHit.setAttribute('aria-valuenow', String(Math.floor(clamped)));
+      }
+
+      function syncToggles() {
+        playerShuffle.setAttribute('aria-pressed', String(shuffleOn));
+        sheetShuffle.setAttribute('aria-pressed', String(shuffleOn));
+        playerRepeat.setAttribute('aria-pressed', String(repeatOn));
+        sheetRepeat.setAttribute('aria-pressed', String(repeatOn));
+      }
+
+      function syncPlayButton() {
+        playBtn.setAttribute('aria-pressed', String(isPlaying));
+        playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+        if (isPlaying) {
+          playIcon.innerHTML =
+            '<rect x="6" y="4.5" width="4.4" height="15" rx="1.5"></rect>' +
+            '<rect x="13.6" y="4.5" width="4.4" height="15" rx="1.5"></rect>';
+        } else {
+          playIcon.innerHTML =
+            '<path d="M7.5 4.8a1 1 0 0 1 1.52-.85l11 6.7a1 1 0 0 1 0 1.7l-11 6.7A1 1 0 0 1 7.5 18.2V4.8z"></path>';
+        }
+      }
+
+      function renderQueue() {
+        const totalSec = tracks.reduce((sum, t) => sum + t.dur, 0);
+        const totalMin = Math.round(totalSec / 60);
+        const countLabel = tracks.length === 1 ? '1 track' : tracks.length + ' tracks';
+        sheetSubtitle.textContent = countLabel + ' · ' + totalMin + ' min';
+        openCount.textContent = String(tracks.length);
+        sheetReset.hidden = tracks.length === INITIAL_TRACKS.length;
+
+        queueList.innerHTML = '';
+
+        if (tracks.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty-state';
+          empty.innerHTML = '<p>Nothing queued up yet.</p>';
+          const restore = document.createElement('button');
+          restore.type = 'button';
+          restore.className = 'pill-btn';
+          restore.setAttribute('data-no-drag', '');
+          restore.textContent = 'Restore queue';
+          restore.addEventListener('click', restoreQueue);
+          empty.appendChild(restore);
+          queueList.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        tracks.forEach((track) => {
+          const li = document.createElement('li');
+          li.className = 'track-row';
+          li.tabIndex = 0;
+          li.setAttribute('role', 'button');
+          li.setAttribute('aria-label', 'Play ' + track.title + ' by ' + track.artist);
+          if (track.id === currentTrackId) {
+            li.setAttribute('aria-current', 'true');
+          }
+
+          const thumb = document.createElement('div');
+          thumb.className = 'track-thumb';
+          thumb.style.background =
+            'radial-gradient(circle at 30% 25%, ' + track.a + ' 0%, transparent 65%), ' +
+            'radial-gradient(circle at 75% 75%, ' + track.b + ' 0%, transparent 70%), ' +
+            track.c;
+
+          if (track.id === currentTrackId) {
+            thumb.innerHTML =
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">' +
+              '<rect x="4" y="10" width="3" height="10" rx="1.2"></rect>' +
+              '<rect x="10.5" y="5" width="3" height="15" rx="1.2"></rect>' +
+              '<rect x="17" y="12" width="3" height="8" rx="1.2"></rect>' +
+              '</svg>';
+          }
+
+          const info = document.createElement('div');
+          info.className = 'track-info';
+          const name = document.createElement('div');
+          name.className = 'track-name';
+          name.textContent = track.title;
+          const sub = document.createElement('div');
+          sub.className = 'track-sub';
+          sub.textContent = track.artist + ' · ' + track.album;
+          info.appendChild(name);
+          info.appendChild(sub);
+
+          const dur = document.createElement('span');
+          dur.className = 'track-dur';
+          dur.textContent = formatTime(track.dur);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'icon-btn remove-btn';
+          removeBtn.setAttribute('data-no-drag', '');
+          removeBtn.setAttribute('aria-label', 'Remove ' + track.title + ' from queue');
+          removeBtn.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<line x1="18" y1="6" x2="6" y2="18"></line>' +
+            '<line x1="6" y1="6" x2="18" y2="18"></line>' +
+            '</svg>';
+          removeBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            removeTrack(track.id);
+          });
+
+          function selectTrack() {
+            if (performance.now() < suppressClickUntil) return;
+            currentTrackId = track.id;
+            elapsedSec = 0;
+            isPlaying = true;
+            syncPlayButton();
+            syncPlayerUI();
+            renderQueue();
+          }
+
+          li.addEventListener('click', selectTrack);
+          li.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              selectTrack();
+            }
+          });
+
+          li.appendChild(thumb);
+          li.appendChild(info);
+          li.appendChild(dur);
+          li.appendChild(removeBtn);
+          frag.appendChild(li);
+        });
+        queueList.appendChild(frag);
+      }
+
+      function removeTrack(id) {
+        tracks = tracks.filter((t) => t.id !== id);
+        if (currentTrackId === id && tracks.length > 0) {
+          currentTrackId = tracks[0].id;
+          elapsedSec = 0;
+          syncPlayerUI();
+        }
+        renderQueue();
+      }
+
+      function restoreQueue() {
+        tracks = INITIAL_TRACKS.map((t) => Object.assign({}, t));
+        if (!tracks.some((t) => t.id === currentTrackId)) {
+          currentTrackId = tracks[0].id;
+          elapsedSec = 0;
+          syncPlayerUI();
+        }
+        renderQueue();
+      }
+
+      function stepTrack(direction) {
+        if (tracks.length === 0) return;
+        const idx = tracks.findIndex((t) => t.id === currentTrackId);
+        let nextIdx = (idx + direction + tracks.length) % tracks.length;
+        if (shuffleOn && tracks.length > 1) {
+          do {
+            nextIdx = Math.floor(Math.random() * tracks.length);
+          } while (nextIdx === idx);
+        }
+        currentTrackId = tracks[nextIdx].id;
+        elapsedSec = 0;
+        syncPlayerUI();
+        renderQueue();
+      }
+
+      /* -------------------------------------------------------------
+         Sheet Gesture Engine
+         - Track phase: 1:1 direct transform writes, zero easing.
+         - Rubber-band above y = 0 (~0.2 initial slope).
+         - Interruptible: reads live computed transform on pointerdown.
+         - Release phase: exact analytical damped harmonic oscillator
+           seeded with release velocity (zero bounce for button/key).
+         - Linked values: backdrop opacity + player depth scale driven
+           from the same single y value on every frame.
+         ------------------------------------------------------------- */
+
+      function readLiveTranslateY(el) {
+        const tf = getComputedStyle(el).transform;
+        if (!tf || tf === 'none') return 0;
+        if (typeof DOMMatrixReadOnly !== 'undefined') {
+          return new DOMMatrixReadOnly(tf).m42;
+        }
+        const m3 = tf.match(/matrix3d\(([^)]+)\)/);
+        if (m3) {
+          return parseFloat(m3[1].split(',')[13]) || 0;
+        }
+        const m2 = tf.match(/matrix\(([^)]+)\)/);
+        if (m2) {
+          return parseFloat(m2[1].split(',')[5]) || 0;
+        }
+        return 0;
+      }
+
+      function measureSheet() {
+        const height = sheet.offsetHeight || sheet.getBoundingClientRect().height || 604;
+        const appHeight = app.clientHeight || window.innerHeight || 844;
+        sheetHeight = height;
+        // Guarantee the sheet leaves the viewport completely (not just its own box)
+        const openTop = Math.max(0, appHeight - height);
+        closedY = Math.max(height, appHeight - openTop) + 48;
+        dismissThreshold = Math.min(height * 0.42, 260);
+      }
+
+      function rubberBand(y) {
+        if (y >= 0) return y;
+        // Asymptotic resistance with 0.2 initial slope near y = 0
+        const limit = 160;
+        const abs = -y;
+        return -(limit * abs * 0.2) / (limit + abs * 0.2);
+      }
+
+      function applyProgress(y) {
+        currentY = y;
+        // Direct GPU transform write on the dragged element only (no parent CSS vars)
+        sheet.style.transform = 'translate3d(0, ' + y + 'px, 0)';
+
+        const p = closedY > 0 ? Math.max(0, Math.min(1, 1 - y / closedY)) : 1;
+        backdrop.style.opacity = String(p);
+        backdrop.style.pointerEvents = p > 0.02 ? 'auto' : 'none';
+
+        if (prefersReducedMotion()) {
+          player.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        } else {
+          const scale = 1 - 0.055 * p;
+          const liftY = -10 * p;
+          player.style.transform = 'translate3d(0, ' + liftY + 'px, 0) scale(' + scale + ')';
+        }
+      }
+
+      function stopSpring() {
+        if (animFrame) {
+          cancelAnimationFrame(animFrame);
+          animFrame = 0;
+        }
+      }
+
+      function animateTo(target, opts) {
+        stopSpring();
+        const reduced = prefersReducedMotion();
+        const duration = reduced ? 0.18 : (opts.duration || 0.46);
+        const bounce = reduced ? 0 : (opts.bounce || 0);
+        const startVelocity = reduced ? 0 : (opts.velocity || 0);
+        const onComplete = opts.onComplete;
+
+        const x0 = currentY - target;
+        if (Math.abs(x0) < 0.25 && Math.abs(startVelocity) < 8) {
+          applyProgress(target);
+          if (onComplete) onComplete();
+          return;
+        }
+
+        const v0 = Math.max(-4500, Math.min(4500, startVelocity));
+        const zeta = bounce <= 0 ? 1 : Math.max(0.55, 1 - bounce * 1.5);
+        const omega = (2 * Math.PI) / duration;
+        const startTime = performance.now();
+
+        function frame(now) {
+          const t = Math.max(0, (now - startTime) / 1000);
+          let x;
+          let v;
+
+          if (zeta < 1) {
+            const omegaD = omega * Math.sqrt(1 - zeta * zeta);
+            const env = Math.exp(-zeta * omega * t);
+            const c1 = x0;
+            const c2 = (v0 + zeta * omega * x0) / omegaD;
+            const cos = Math.cos(omegaD * t);
+            const sin = Math.sin(omegaD * t);
+            x = env * (c1 * cos + c2 * sin);
+            v = env * ((c2 * omegaD - c1 * zeta * omega) * cos - (c1 * omegaD + c2 * zeta * omega) * sin);
+          } else {
+            const env = Math.exp(-omega * t);
+            const c1 = x0;
+            const c2 = v0 + omega * x0;
+            x = env * (c1 + c2 * t);
+            v = env * (c2 - omega * (c1 + c2 * t));
+          }
+
+          applyProgress(target + x);
+
+          if (Math.abs(x) < 0.25 && Math.abs(v) < 8) {
+            applyProgress(target);
+            animFrame = 0;
+            if (onComplete) onComplete();
+            return;
+          }
+
+          animFrame = requestAnimationFrame(frame);
+        }
+
+        animFrame = requestAnimationFrame(frame);
+      }
+
+      function setSheetInteractive(interactive) {
+        sheet.setAttribute('aria-hidden', interactive ? 'false' : 'true');
+        sheet.inert = !interactive;
+        sheet.style.pointerEvents = interactive ? 'auto' : 'none';
+      }
+
+      function openSheet(velocity, bounce) {
+        isOpen = true;
+        setSheetInteractive(true);
+        openBtn.setAttribute('aria-expanded', 'true');
+        animateTo(0, {
+          velocity: velocity || 0,
+          duration: bounce > 0 ? 0.44 : 0.48,
+          bounce: bounce || 0
+        });
+      }
+
+      function closeSheet(velocity, bounce, restoreFocus) {
+        isOpen = false;
+        openBtn.setAttribute('aria-expanded', 'false');
+        // Keep pointer-events active while animating so the sheet stays catchable mid-close
+        animateTo(closedY, {
+          velocity: velocity || 0,
+          duration: 0.45,
+          bounce: bounce || 0,
+          onComplete: function () {
+            if (!isOpen && !dragState) {
+              setSheetInteractive(false);
+              if (restoreFocus || sheet.contains(document.activeElement)) {
+                openBtn.focus({ preventScroll: true });
+              }
+            }
+          }
+        });
+      }
+
+      function startDrag(pointerId, startPointerY) {
+        stopSpring();
+        const liveY = readLiveTranslateY(sheet);
+        currentY = liveY;
+        setSheetInteractive(true);
+        sheet.setAttribute('data-swiping', '');
+
+        dragState = {
+          pointerId: pointerId,
+          startPointerY: startPointerY,
+          lastPointerY: startPointerY,
+          startSheetY: liveY,
+          lastMoveTime: performance.now(),
+          lastVelocity: 0,
+          moved: false
+        };
+
+        try {
+          sheet.setPointerCapture(pointerId);
+        } catch (_) {
+          // Ignore if capture is unavailable for synthetic pointers
+        }
+      }
+
+      function finishDrag(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+
+        const cancelled = e.type === 'pointercancel' || e.type === 'lostpointercapture';
+        const rested = performance.now() - dragState.lastMoveTime > 50;
+        const velocity = cancelled || rested ? 0 : dragState.lastVelocity;
+        const offset = currentY - dragState.startSheetY;
+        const moved = dragState.moved;
+
+        try {
+          if (sheet.hasPointerCapture(dragState.pointerId)) {
+            sheet.releasePointerCapture(dragState.pointerId);
+          }
+        } catch (_) {}
+
+        dragState = null;
+        sheet.removeAttribute('data-swiping');
+
+        if (moved) {
+          suppressClickUntil = performance.now() + 250;
+        }
+
+        const reduced = prefersReducedMotion();
+        const flickDown = !reduced && velocity > 500 && offset > 0 && Math.sign(velocity) === Math.sign(offset);
+        const flickedBack = !reduced && velocity < -200;
+        const passedDistance = currentY > dismissThreshold;
+
+        // Cancelled gestures always return to rest and skip both tests
+        if (!cancelled && !flickedBack && (passedDistance || flickDown)) {
+          closeSheet(velocity, 0, false);
+        } else {
+          // Drag snap-back gets a subtle physical bounce seeded with release velocity
+          openSheet(velocity, 0.2);
+        }
+      }
+
+      sheet.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('[data-no-drag]')) return;
+
+        const inList = Boolean(e.target.closest('#queue-list'));
+        if (inList) {
+          if (queueList.scrollTop > 0) return;
+          // Wait for first directional move before deciding between scroll vs sheet drag
+          pendingDrag = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY
+          };
+          return;
+        }
+
+        startDrag(e.pointerId, e.clientY);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (pendingDrag && e.pointerId === pendingDrag.pointerId) {
+          const dx = e.clientX - pendingDrag.startX;
+          const dy = e.clientY - pendingDrag.startY;
+          if (dy < -6) {
+            pendingDrag = null;
+            return;
+          }
+          if (dy > 6 && Math.abs(dy) > Math.abs(dx)) {
+            const originY = pendingDrag.startY;
+            const pid = pendingDrag.pointerId;
+            pendingDrag = null;
+            startDrag(pid, originY);
+          } else {
+            return;
+          }
+        }
+
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+
+        const rawY = dragState.startSheetY + (e.clientY - dragState.startPointerY);
+        const nextY = rubberBand(rawY);
+
+        const now = performance.now();
+        const dy = e.clientY - dragState.lastPointerY;
+        if (dy !== 0) {
+          const dt = Math.max(now - dragState.lastMoveTime, 8);
+          dragState.lastVelocity = (dy / dt) * 1000;
+          dragState.lastMoveTime = now;
+          dragState.lastPointerY = e.clientY;
+        }
+
+        if (Math.abs(e.clientY - dragState.startPointerY) > 6) {
+          dragState.moved = true;
+        }
+
+        applyProgress(nextY);
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (pendingDrag && e.pointerId === pendingDrag.pointerId) {
+          pendingDrag = null;
+        }
+        finishDrag(e);
+      });
+
+      window.addEventListener('pointercancel', (e) => {
+        if (pendingDrag && e.pointerId === pendingDrag.pointerId) {
+          pendingDrag = null;
+        }
+        finishDrag(e);
+      });
+
+      sheet.addEventListener('lostpointercapture', finishDrag);
+
+      // Prevent native scroll/overscroll from hijacking an active sheet drag on touch devices
+      sheet.addEventListener(
+        'touchmove',
+        (e) => {
+          if (dragState) {
+            e.preventDefault();
+            return;
+          }
+          if (pendingDrag && e.touches.length === 1 && queueList.scrollTop <= 0) {
+            const dy = e.touches[0].clientY - pendingDrag.startY;
+            const dx = e.touches[0].clientX - pendingDrag.startX;
+            if (dy > 4 && Math.abs(dy) >= Math.abs(dx)) {
+              e.preventDefault();
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      // Button, backdrop, and keyboard open/close (zero bounce — no drag force applied)
+      openBtn.addEventListener('click', () => {
+        openSheet(0, 0);
+      });
+
+      closeBtn.addEventListener('click', () => {
+        closeSheet(0, 0, true);
+      });
+
+      backdrop.addEventListener('click', () => {
+        closeSheet(0, 0, true);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          e.preventDefault();
+          closeSheet(0, 0, true);
+        }
+      });
+
+      // Player controls
+      playBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        syncPlayButton();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (elapsedSec > 4) {
+          elapsedSec = 0;
+          syncScrubberUI();
+        } else {
+          stepTrack(-1);
+        }
+      });
+
+      nextBtn.addEventListener('click', () => stepTrack(1));
+
+      heartBtn.addEventListener('click', () => {
+        isLiked = !isLiked;
+        heartBtn.setAttribute('aria-pressed', String(isLiked));
+        heartBtn.querySelector('svg').setAttribute('fill', isLiked ? 'currentColor' : 'none');
+      });
+
+      function toggleShuffle() {
+        shuffleOn = !shuffleOn;
+        syncToggles();
+      }
+
+      function toggleRepeat() {
+        repeatOn = !repeatOn;
+        syncToggles();
+      }
+
+      playerShuffle.addEventListener('click', toggleShuffle);
+      sheetShuffle.addEventListener('click', toggleShuffle);
+      playerRepeat.addEventListener('click', toggleRepeat);
+      sheetRepeat.addEventListener('click', toggleRepeat);
+      sheetReset.addEventListener('click', restoreQueue);
+
+      // Interactive playback scrubber (1:1 tracking)
+      let scrubbing = false;
+      function updateScrubFromClientX(clientX) {
+        const rect = scrubberHit.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        elapsedSec = ratio * currentTrack().dur;
+        syncScrubberUI();
+      }
+
+      scrubberHit.addEventListener('pointerdown', (e) => {
+        scrubbing = true;
+        scrubberHit.classList.add('dragging');
+        try {
+          scrubberHit.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        updateScrubFromClientX(e.clientX);
+      });
+
+      scrubberHit.addEventListener('pointermove', (e) => {
+        if (!scrubbing) return;
+        updateScrubFromClientX(e.clientX);
+      });
+
+      function endScrub() {
+        if (!scrubbing) return;
+        scrubbing = false;
+        scrubberHit.classList.remove('dragging');
+      }
+
+      scrubberHit.addEventListener('pointerup', endScrub);
+      scrubberHit.addEventListener('pointercancel', endScrub);
+
+      scrubberHit.addEventListener('keydown', (e) => {
+        const t = currentTrack();
+        if (e.key === 'ArrowRight') {
+          elapsedSec = Math.min(t.dur, elapsedSec + 10);
+          syncScrubberUI();
+        } else if (e.key === 'ArrowLeft') {
+          elapsedSec = Math.max(0, elapsedSec - 10);
+          syncScrubberUI();
+        }
+      });
+
+      // Gentle playback clock
+      setInterval(() => {
+        if (!isPlaying || scrubbing) return;
+        const t = currentTrack();
+        elapsedSec += 0.25;
+        if (elapsedSec >= t.dur) {
+          if (repeatOn) {
+            elapsedSec = 0;
+          } else {
+            stepTrack(1);
+            return;
+          }
+        }
+        syncScrubberUI();
+      }, 250);
+
+      // Keep geometry accurate on resize / orientation change
+      window.addEventListener('resize', () => {
+        measureSheet();
+        if (!dragState && !animFrame) {
+          applyProgress(isOpen ? 0 : closedY);
+        }
+      });
+
+      // Initial render — sheet starts open
+      syncPlayerUI();
+      syncPlayButton();
+      syncToggles();
+      renderQueue();
+      measureSheet();
+      setSheetInteractive(true);
+      applyProgress(0);
+    })();
+  </script>
+</body>
+</html>

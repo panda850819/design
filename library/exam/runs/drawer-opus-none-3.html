@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a2e1f">
+<title>Now playing</title>
+<style>
+  :root {
+    --bg: #7a2e1f;
+    --paper: #f7f2e8;
+    --ink: #221d17;
+    --ink-2: #6a6154;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --art: min(310px, 37vh, 80vw);
+  }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #16110d; }
+  body {
+    font: 16px/1.3 "Avenir Next", Avenir, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  svg { display: block; }
+  .ico { width: 24px; height: 24px; fill: currentColor; }
+  .line { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .cut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #app {
+    position: fixed; inset: 0; margin: 0 auto; max-width: 430px;
+    overflow: hidden; overflow: clip;
+    display: flex; flex-direction: column;
+    padding: calc(var(--safe-t) + 10px) 24px calc(var(--safe-b) + 14px);
+    background: var(--bg);
+    transition: background-color .5s;
+  }
+
+  /* Player */
+  .source { flex: none; height: 44px; text-align: center; font-size: 15px; font-weight: 600; line-height: 44px; }
+  #art {
+    flex: none; width: var(--art); height: var(--art); margin: 26px auto 0;
+    transform-origin: 0 0; will-change: transform;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,.28);
+  }
+  #art svg { width: 100%; height: 100%; }
+  #lower { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding-top: 28px; }
+  #lower h1 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .artist { margin-top: 4px; font-size: 17px; color: rgba(255,255,255,.82); }
+
+  #seek {
+    -webkit-appearance: none; appearance: none; display: block;
+    width: 100%; height: 32px; background: none; cursor: pointer; touch-action: none;
+    --p: 0%;
+  }
+  #seek::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--p), rgba(255,255,255,.3) var(--p)); }
+  #seek::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--p), rgba(255,255,255,.3) var(--p)); }
+  #seek::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: -6px; border-radius: 50%; background: #fff; }
+  #seek::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; background: #fff; }
+  .times { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.82); }
+
+  .controls { display: flex; align-items: center; justify-content: center; gap: 30px; }
+  .controls button { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; transition: transform .15s; }
+  .controls button:active, .compact button:active { transform: scale(.92); }
+  .controls .ico { width: 34px; height: 34px; }
+  .controls .play { width: 76px; height: 76px; background: #fff; color: var(--bg); transition: transform .15s, color .5s; }
+
+  #open {
+    flex: none; width: 100%; height: 60px; padding: 0 18px;
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    border-radius: 18px; background: rgba(0,0,0,.24);
+    touch-action: none;
+  }
+  #open:active { background: rgba(0,0,0,.34); }
+  #open b { flex: none; font-weight: 700; }
+  #open span { flex: 1; min-width: 0; color: rgba(255,255,255,.82); }
+  #open .ico { flex: none; }
+
+  /* Condensed player, visible above the open sheet */
+  .compact {
+    position: absolute; top: calc(var(--safe-t) + 60px); left: 124px; right: 16px; height: 88px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .compact div { flex: 1; min-width: 0; }
+  .compact strong { display: block; font-size: 19px; }
+  .compact .artist { font-size: 15px; margin-top: 2px; }
+  .compact button { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; transition: transform .15s; }
+  .compact .ico { width: 32px; height: 32px; }
+
+  /* Sheet */
+  #sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--safe-t) + 168px);
+    display: flex; flex-direction: column;
+    background: var(--paper); color: var(--ink);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -6px 30px rgba(0,0,0,.2);
+    transform: translate3d(0, 0, 0); will-change: transform;
+    z-index: 2;
+  }
+  /* Paper below the fold, so pulling the sheet up never shows a gap */
+  #sheet::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 240px; background: inherit; }
+  #head { flex: none; position: relative; padding: 24px 12px 10px 20px; display: flex; align-items: center; touch-action: none; cursor: grab; }
+  #sheet.dragging, #sheet.dragging * { cursor: grabbing; }
+  #head::before {
+    content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px;
+    border-radius: 3px; background: #b9af9e; transition: background-color .15s, transform .2s;
+  }
+  .dragging #head::before { background: #7d7365; transform: scaleX(1.2); }
+  #head div { flex: 1; }
+  #head h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
+  #head p { font-size: 14px; color: var(--ink-2); }
+  #close { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; touch-action: none; }
+
+  #list {
+    flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    list-style: none; padding: 0 8px calc(var(--safe-b) + 20px); scrollbar-width: none;
+  }
+  #list::-webkit-scrollbar { display: none; }
+  #list button { width: 100%; height: 66px; padding: 0 12px; display: flex; align-items: center; gap: 14px; text-align: left; border-radius: 14px; touch-action: pan-y; }
+  #list button:focus-visible { outline-offset: -3px; }
+  #sheet:not(.dragging) #list button:active { background: #eae2d2; }
+  #list svg { flex: none; width: 48px; height: 48px; border-radius: 7px; }
+  #list div { flex: 1; min-width: 0; }
+  #list strong { display: block; font-weight: 600; }
+  #list small { display: block; font-size: 14px; color: var(--ink-2); }
+  #list time { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="app">
+  <p class="source cut">Late Kitchen</p>
+  <div id="art" aria-hidden="true"></div>
+
+  <div class="compact" id="compact">
+    <div>
+      <strong class="cut" data-title></strong>
+      <p class="artist cut" data-artist></p>
+    </div>
+    <button type="button" data-play></button>
+  </div>
+
+  <section id="lower" aria-label="Player">
+    <div>
+      <h1 class="cut" data-title></h1>
+      <p class="artist cut" data-artist></p>
+    </div>
+    <div>
+      <input id="seek" type="range" min="0" max="100" step="1" value="0" aria-label="Position in song">
+      <div class="times"><span id="now"></span><span id="total"></span></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="prev" aria-label="Previous song"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h2.4v14H5zM20 5.6v12.8a.8.8 0 0 1-1.2.7L9 12.7a.8.8 0 0 1 0-1.4l9.800-6.400a.8.8 0 0 1 1.200.7z"/></svg></button>
+      <button type="button" class="play" data-play></button>
+      <button type="button" id="next" aria-label="Next song"><svg class="ico" viewBox="0 0 24 24"><path d="M16.600 5H19v14h-2.400zM4 5.600v12.800a.8.8 0 0 0 1.200.7l9.800-6.400a.8.8 0 0 0 0-1.400L5.200 4.900a.8.8 0 0 0-1.200.7z"/></svg></button>
+    </div>
+    <button type="button" id="open" aria-controls="sheet" aria-expanded="true">
+      <b>Up next</b><span class="cut" id="peek"></span>
+      <svg class="ico line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+  </section>
+
+  <section id="sheet" aria-labelledby="sheet-title">
+    <header id="head">
+      <div><h2 id="sheet-title">Up next</h2><p id="count"></p></div>
+      <button type="button" id="close" aria-label="Close Up next"><svg class="ico line" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </header>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = s => document.querySelectorAll(s);
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+  /* ---------- Player ---------- */
+
+  // title, artist, seconds, background, two cover colours, cover motif
+  const tracks = [
+    ['Copper Kettle', 'Marlow & Finch', 222, '#7a2e1f', '#f0a848', '#f7e6c8', 0],
+    ['Slow Ferry', 'Ines Okafor', 251, '#1d4a4a', '#e8d9b0', '#ee7b51', 1],
+    ['Window Seat', 'The Paper Lanterns', 198, '#2c3a66', '#f3b7a6', '#f5e9d3', 2],
+    ['Half a Lemon', 'Tomas Reyl', 174, '#66480f', '#f6d743', '#fbf3d0', 3],
+    ['Salt on the Step', 'Ines Okafor', 236, '#5a2746', '#f09a9a', '#f8dcc4', 0],
+    ['Radio in the Hall', 'Corner Quartet', 305, '#2f4f2a', '#c9d47a', '#f4efd2', 1],
+    ['Blue Enamel', 'Hana Virtanen', 213, '#1c4668', '#8fc7dd', '#f6efe0', 3],
+    ['Sunday Knives', 'Marlow & Finch', 189, '#7b2634', '#f2c9a1', '#ef7f5c', 2],
+    ['Steam', 'Odd Weather', 267, '#3f4247', '#d5d0c5', '#f0b04f', 0],
+    ['The Long Table', 'Corner Quartet', 342, '#6a3a17', '#efb676', '#f8ecd6', 1],
+    ['Porchlight', 'Tomas Reyl', 205, '#2d3560', '#f5cf66', '#e98c6b', 3],
+    ['Last One Up', 'Hana Virtanen', 228, '#23504a', '#a7d3b5', '#f7ead0', 2]
+  ].map(([title, artist, len, bg, a, b, motif]) => ({ title, artist, len, bg, a, b, motif }));
+
+  const motifs = [
+    (a, b) => `<circle cx="50" cy="58" r="30" fill="${a}"/><path d="M0 62h100v38H0z" fill="${b}"/><path d="M20 72h60M30 81h40M40 90h20" stroke="${a}" stroke-width="4"/>`,
+    (a, b) => `<g fill="none" stroke-width="9"><circle cx="0" cy="100" r="82" stroke="${a}"/><circle cx="0" cy="100" r="62" stroke="${b}"/><circle cx="0" cy="100" r="42" stroke="${a}"/></g><circle cx="76" cy="24" r="9" fill="${b}"/>`,
+    (a, b) => `<path d="M18 18h30v64H18z" fill="${a}"/><path d="M52 18h30v30H52z" fill="${b}"/><path d="M52 82a30 30 0 0 1 30-30v30z" fill="${a}"/>`,
+    (a, b) => `<path d="M14 50a36 36 0 0 1 72 0z" fill="${a}"/><path d="M22 56a28 28 0 0 0 56 0z" fill="${b}"/><path d="M50 50V20M50 50L28 28M50 50l22-22" stroke="${b}" stroke-width="3"/>`
+  ];
+  // Covers sit on a darkened version of the page colour so they separate from it
+  const cover = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="${t.bg}" d="M0 0h100v100H0z"/><path fill="#000" opacity=".28" d="M0 0h100v100H0z"/>${motifs[t.motif](t.a, t.b)}</svg>`;
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  const list = $('list'), seek = $('seek');
+  let cur = 0, pos = 74, playing = true;
+
+  function showTime() {
+    const t = tracks[cur];
+    seek.value = pos;
+    seek.style.setProperty('--p', (pos / t.len * 100) + '%');
+    seek.setAttribute('aria-valuetext', mmss(pos) + ' of ' + mmss(t.len));
+    $('now').textContent = mmss(pos);
+  }
+  function showPlay() {
+    const d = playing ? 'M6.500 5h3.700v14H6.500zM13.800 5h3.700v14h-3.700z' : 'M7.500 4.900v14.200a.8.8 0 0 0 1.200.7l11-7.100a.8.8 0 0 0 0-1.400l-11-7.100a.8.8 0 0 0-1.200.7z';
+    all('[data-play]').forEach(b => {
+      b.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+      b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    });
+  }
+  function load(i, at = 0) {
+    cur = (i + tracks.length) % tracks.length;
+    pos = at;
+    const t = tracks[cur];
+    all('[data-title]').forEach(e => e.textContent = t.title);
+    all('[data-artist]').forEach(e => e.textContent = t.artist);
+    $('art').innerHTML = cover(t);
+    document.documentElement.style.setProperty('--bg', t.bg);
+    document.querySelector('meta[name=theme-color]').content = t.bg;
+    seek.max = t.len;
+    $('total').textContent = mmss(t.len);
+
+    const queue = tracks.slice(1).map((_, k) => (cur + k + 1) % tracks.length);
+    const refocus = list.contains(document.activeElement);
+    list.innerHTML = queue.map(k => {
+      const q = tracks[k];
+      return `<li><button type="button" data-i="${k}">${cover(q)}<div><strong class="cut">${q.title}</strong><small class="cut">${q.artist.replace('&', '&amp;')}</small></div><time>${mmss(q.len)}</time></button></li>`;
+    }).join('');
+    list.scrollTop = 0;
+    if (refocus) list.querySelector('button').focus({ preventScroll: true });
+    $('peek').textContent = tracks[queue[0]].title;
+    $('count').textContent = queue.length + ' songs, ' + Math.round(queue.reduce((s, k) => s + tracks[k].len, 0) / 60) + ' min';
+    showTime();
+  }
+
+  all('[data-play]').forEach(b => b.addEventListener('click', () => { playing = !playing; showPlay(); }));
+  $('next').addEventListener('click', () => load(cur + 1));
+  $('prev').addEventListener('click', () => pos > 3 ? load(cur) : load(cur - 1));
+  seek.addEventListener('input', () => { pos = +seek.value; showTime(); });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { playing = true; showPlay(); load(+b.dataset.i); }
+  });
+  let tick = performance.now();
+  setInterval(() => {
+    const n = performance.now(), dt = (n - tick) / 1000;
+    tick = n;
+    if (!playing) return;
+    pos += dt;
+    // Don't swap the queue out from under a finger
+    if (pos >= tracks[cur].len) { if (drag) pos = tracks[cur].len; else return load(cur + 1); }
+    showTime();
+  }, 250);
+
+  /* ---------- Sheet ---------- */
+
+  const app = $('app'), sheet = $('sheet'), head = $('head'), opener = $('open');
+  const art = $('art'), lower = $('lower'), compact = $('compact');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const SLOP = 4;          // px before a press becomes a drag
+  const FLICK = 450;       // px/s that decides the outcome by direction alone
+  const CLOSE_AT = 0.35;   // share of the sheet height that closes it on a slow release
+  const WINDOW = 90;       // ms of recent movement used for release velocity
+
+  let y = 0;               // current offset: 0 is open, closedY is closed
+  let vel = 0;             // px/s while a spring is running
+  let isOpen = true;       // where the sheet is, or is heading
+  let closedY = 700;
+  let raf = 0;
+  let drag = null;
+  let swallowClick = false;
+  let morph = { x: 0, y: 0, s: 1 };
+
+  function measure() {
+    closedY = sheet.offsetHeight + 30;   // 30 clears the shadow
+    morph = { x: 20 - art.offsetLeft, y: compact.offsetTop - art.offsetTop, s: 88 / art.offsetWidth };
+  }
+
+  // Everything on screen derives from y, so the player follows the finger too.
+  function place(next) {
+    y = next;
+    sheet.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    const p = clamp(1 - y / closedY, 0, 1);
+    art.style.transform = `translate3d(${morph.x * p}px, ${morph.y * p}px, 0) scale(${1 + (morph.s - 1) * p})`;
+    lower.style.opacity = clamp(1 - p * 1.6, 0, 1);
+    compact.style.opacity = clamp((p - .65) / .35, 0, 1);
+  }
+
+  // Resistance past the top edge, and its inverse for catching an overshoot.
+  const LIMIT = 90, PULL = .5;
+  const band = raw => raw >= 0 ? Math.min(raw, closedY) : -(LIMIT * PULL * -raw) / (LIMIT + PULL * -raw);
+  const unband = v => v >= 0 ? v : -(-v * LIMIT) / (PULL * Math.max(1, LIMIT + v));
+
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+
+  function rest() {
+    stop();
+    vel = 0;
+    place(isOpen ? 0 : closedY);
+    sheet.style.visibility = isOpen ? '' : 'hidden';
+  }
+
+  // Spring from the current position, carrying the given velocity.
+  function settle(toOpen, v0 = 0, bouncy = false) {
+    stop();
+    isOpen = toOpen;
+    sheet.style.visibility = '';
+    const hadFocus = document.activeElement;
+    sheet.inert = !toOpen;
+    lower.inert = toOpen;
+    compact.inert = !toOpen;
+    opener.setAttribute('aria-expanded', toOpen);
+    if (toOpen && lower.contains(hadFocus)) $('close').focus({ preventScroll: true });
+    if (!toOpen && (sheet.contains(hadFocus) || compact.contains(hadFocus))) opener.focus({ preventScroll: true });
+
+    if (reduced.matches) return rest();
+
+    const target = toOpen ? 0 : closedY;
+    const x0 = y - target;
+    const w = 2 * Math.PI / (toOpen ? .38 : .36);
+    const z = toOpen && bouncy ? .82 : 1;
+    const b = v0 + z * w * x0;
+    const wd = w * Math.sqrt(1 - z * z);
+    const at = t => Math.exp(-z * w * t) * (z < 1 ? x0 * Math.cos(wd * t) + b / wd * Math.sin(wd * t) : x0 + b * t);
+    const t0 = performance.now();
+    vel = v0;
+    const frame = now => {
+      const t = Math.max(0, now - t0) / 1000;
+      const x = at(t);
+      vel = (at(t + .001) - x) / .001;
+      if ((!toOpen && x >= -.5) || (Math.abs(x) < .3 && Math.abs(vel) < 8)) return rest();
+      place(target + x);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+
+  function begin(e) {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    swallowClick = false;
+    // Catch a moving sheet where it is; ignore the invisible tail of the spring.
+    const caught = raf !== 0 && Math.abs(y - (isOpen ? 0 : closedY)) > 8;
+    if (caught) stop();
+    else if (raf) rest();
+    drag = {
+      id: e.pointerId, el: e.currentTarget,
+      inList: list.contains(e.target),
+      x0: e.clientX, y0: e.clientY, from: unband(y),
+      caught, active: false,
+      samples: [{ t: e.timeStamp, y: e.clientY }]
+    };
+  }
+
+  // Decide whether this press is a sheet drag. Returns true once it is.
+  function claim(cx, cy) {
+    const d = drag;
+    if (d.active) return true;
+    const dx = cx - d.x0, dy = cy - d.y0;
+    if (Math.hypot(dx, dy) < SLOP) return false;
+    if (d.inList && !d.caught) {
+      // The list keeps the gesture unless it is at the top and being pulled down.
+      if (list.scrollTop > 0 || dy <= 0 || Math.abs(dx) > dy) { drag = null; return false; }
+      d.y0 = cy;   // browsers hold back the first few px here; re-anchor so it doesn't jump
+    } else if (!d.caught && Math.abs(dx) > Math.abs(dy)) {
+      return false;
+    }
+    d.active = true;
+    sheet.style.visibility = '';
+    sheet.classList.add('dragging');
+    try { d.el.setPointerCapture(d.id); } catch (_) {}
+    return true;
+  }
+
+  function move(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    d.samples.push({ t: e.timeStamp, y: e.clientY });
+    while (d.samples.length > 2 && e.timeStamp - d.samples[0].t > WINDOW) d.samples.shift();
+    if (claim(e.clientX, e.clientY)) place(band(d.from + e.clientY - d.y0));
+  }
+
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    sheet.classList.remove('dragging');
+    if (!d.active) {
+      if (d.caught) settle(isOpen);   // a tap on a moving sheet lets it carry on
+      return;
+    }
+    swallowClick = true;
+    setTimeout(() => { swallowClick = false; }, 60);
+
+    // Velocity from recent movement only: pausing before letting go means no flick.
+    let v = 0;
+    if (e.type === 'pointerup') {
+      const s = d.samples.filter(p => e.timeStamp - p.t <= WINDOW);
+      if (s.length > 1) {
+        const a = s[0], z = s[s.length - 1];
+        v = clamp((z.y - a.y) / Math.max(8, z.t - a.t) * 1000, -5000, 5000);
+      }
+    }
+    const toOpen = v > FLICK ? false
+      : v < -FLICK ? true
+      : d.el === opener ? y < closedY * (1 - CLOSE_AT) : y < closedY * CLOSE_AT;
+    if (y <= 0) v *= .2;              // past the edge the sheet moves slower than the finger
+    if (toOpen) v = Math.max(v, -2600);  // keep the overshoot small
+    settle(toOpen, v, Math.abs(v) > 300);
+  }
+
+  sheet.addEventListener('pointerdown', begin);
+  opener.addEventListener('pointerdown', begin);   // the bar can also be pulled up
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+
+  // Stops native scrolling from taking a pull that belongs to the sheet.
+  sheet.addEventListener('touchmove', e => {
+    if (!drag || !e.cancelable) return;
+    const t = e.touches[0];
+    const pull = drag.inList && list.scrollTop <= 0 && t.clientY > drag.y0 && t.clientY - drag.y0 > Math.abs(t.clientX - drag.x0);
+    if (drag.active || drag.caught || pull) e.preventDefault();
+  }, { passive: false });
+
+  app.addEventListener('click', e => {
+    if (swallowClick) { swallowClick = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  app.addEventListener('dragstart', e => e.preventDefault());
+
+  opener.addEventListener('click', () => settle(true, raf ? vel : 0));
+  $('close').addEventListener('click', () => settle(false, raf ? vel : 0));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && !drag) settle(false, raf ? vel : 0); });
+
+  function relayout() {
+    measure();
+    if (drag && drag.active) return;
+    if (raf) settle(isOpen, vel); else rest();
+  }
+  new ResizeObserver(relayout).observe(app);
+
+  load(0, pos);
+  showPlay();
+  lower.inert = true;
+  measure();
+  rest();
+})();
+</script>
+</body>
+</html>

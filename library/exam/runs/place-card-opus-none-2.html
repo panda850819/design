@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cafés</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:15px/1.5 system-ui,sans-serif;background:#f3f3f3;color:#171717;padding:16px}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:360px;margin:0 auto}
+.card{background:#fff;border-radius:16px;overflow:hidden;overflow-wrap:anywhere}
+.photo{display:block;width:100%;height:120px;object-fit:cover;background:#ddd}
+.body{padding:16px}.head{display:flex;justify-content:space-between;gap:12px}.name{min-width:0;font-size:17px;font-weight:600}.rating{flex:none;font-weight:600}
+.where{color:#666;margin-bottom:12px}.where:last-child{margin-bottom:0}.row{display:flex;justify-content:space-between;gap:12px;min-height:24px}.row span:first-child{flex:none;color:#666}.row span:last-child{min-width:0;text-align:right}
+.head+.row{margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.where+.tags{margin-top:0}.tag{max-width:100%;background:#eee;border-radius:14px;padding:2px 10px}
+.empty{color:#666;text-align:center}
+</style></head><body><div id="list"></div>
+<script>
+const demo = [{ id: 1, name: 'Corner House', area: 'Zhongshan', walkMinutes: 6, stayMinutes: 90, minimum: 150, contact: 'hi@corner.example', rating: 4.6, reviews: 212, photo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22120%22%3E%3Crect width=%22360%22 height=%22120%22 fill=%22%23f0a06a%22/%3E%3C/svg%3E', tags: ['Wi-Fi', 'Power'] }];
+const list = document.getElementById('list');
+
+// Trimmed string, or '' when the value is missing or not text.
+const text = v => typeof v === 'string' || Number.isFinite(v) ? String(v).trim() : '';
+// Non-negative number (numeric strings accepted), or null when missing or invalid.
+const num = v => {
+  const s = text(v), n = Number(s);
+  return s && Number.isFinite(n) && n >= 0 ? n : null;
+};
+const whole = v => { const n = num(v); return n === null ? null : Math.round(n); };
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// <bdi> stops right-to-left text from reordering what surrounds it.
+const safe = s => s && `<bdi>${esc(s)}</bdi>`;
+const count = n => n.toLocaleString('en-US');
+const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+const row = (label, html) => html ? `<div class="row"><span>${label}</span><span>${html}</span></div>` : '';
+
+const card = p => {
+  const photo = text(p.photo), rating = num(p.rating), reviews = whole(p.reviews);
+  const walk = whole(p.walkMinutes), stay = whole(p.stayMinutes), minimum = num(p.minimum);
+  const where = [
+    safe(text(p.area)),
+    walk === null ? '' : walk === 0 ? 'under 1 min walk' : `${count(walk)} min walk`
+  ].filter(Boolean).join(', ');
+  const tags = [...new Set((Array.isArray(p.tags) ? p.tags : [p.tags]).map(text).filter(Boolean))];
+  return `
+    <article class="card">${photo ? `<img class="photo" src="${esc(photo)}" alt="">` : '<div class="photo"></div>'}
+      <div class="body"><div class="head"><h2 class="name">${safe(text(p.name)) || 'Unnamed café'}</h2>${rating && reviews !== 0 ? `<span class="rating">${rating.toFixed(1)}</span>` : ''}</div>
+      ${where && `<p class="where">${where}</p>`}
+      ${row('Stay', stay ? `${count(stay)} min` : '')}
+      ${row('Minimum', minimum === null ? '' : minimum === 0 ? 'None' : money(minimum))}
+      ${row('Contact', safe(text(p.contact)))}
+      ${row('Reviews', reviews === null ? '' : reviews === 0 ? 'No reviews yet' : `${count(reviews)} ${reviews === 1 ? 'review' : 'reviews'}`)}
+      ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${safe(t)}</span>`).join('')}</div>` : ''}</div></article>`;
+};
+
+// A photo that fails to load becomes the plain grey placeholder. Image errors don't bubble, so capture them.
+list.addEventListener('error', e => {
+  if (!e.target.matches('img.photo')) return;
+  const blank = document.createElement('div');
+  blank.className = 'photo';
+  e.target.replaceWith(blank);
+}, true);
+
+window.render = places => {
+  const cards = (Array.isArray(places) ? places : []).filter(p => p && typeof p === 'object').map(card);
+  list.innerHTML = cards.join('') || '<p class="empty">No cafés to show</p>';
+};
+render(demo);
+</script></body></html>

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12322c">
+<title>Music player</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #12322c;
+    --bar: #1e443c;
+    --text: #eef5ee;
+    --muted: #a5c0b4;
+    --accent: #ff8148;
+    --sheet: #e1ebe1;
+    --ink: #12322c;
+    --ink-muted: #4b655c;
+    --press: #cfdecf;
+    --art: max(120px, min(100vw - 64px, 100dvh - 500px, 340px));
+  }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); }
+  body { font: 500 16px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif; color: var(--text); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  svg { display: block; }
+
+  .phone {
+    position: relative; height: 100vh; height: 100dvh; max-width: 430px; margin: 0 auto;
+    overflow: hidden; overflow: clip; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 32px calc(24px + env(safe-area-inset-bottom));
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+
+  /* Player */
+  .source { height: 60px; flex: none; padding-top: 22px; text-align: center; font-size: 14px; color: var(--muted); }
+  .art {
+    flex: none; width: var(--art); height: var(--art); margin: 24px auto 0;
+    border-radius: 16px; overflow: hidden; transform-origin: 50% 0; will-change: transform;
+    box-shadow: 0 18px 40px #06181480;
+  }
+  .art svg { width: 100%; height: 100%; }
+  .meta { flex: none; margin-top: 28px; text-align: center; will-change: transform; }
+  .meta h1, .meta p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta h1 { font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -.01em; }
+  .meta p { font-size: 16px; line-height: 24px; color: var(--muted); }
+
+  .deck { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding-top: 14px; }
+  .seek { display: block; width: 100%; height: 32px; margin: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: none; cursor: pointer; }
+  .seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill, 0%), #416a5f var(--fill, 0%)); }
+  .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--text); }
+  .seek::-moz-range-track { height: 4px; border-radius: 2px; background: #416a5f; }
+  .seek::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+  .seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--text); }
+  .times { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 28px; }
+  .controls button { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; transition: transform .16s ease-out; }
+  .controls .main { width: 72px; height: 72px; background: var(--accent); color: var(--ink); }
+  .controls button:active { transform: scale(.93); }
+  .i-pause { display: none; }
+  .playing .i-pause { display: block; }
+  .playing .i-play { display: none; }
+
+  #open {
+    flex: none; display: flex; align-items: center; gap: 12px; width: 100%; height: 60px;
+    padding: 0 18px; border-radius: 18px; background: var(--bar); text-align: left; touch-action: none;
+  }
+  #open:active { background: #28534a; }
+  #open b { font-weight: 700; white-space: nowrap; }
+  #open span { flex: 1; min-width: 0; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #open svg { flex: none; }
+
+  /* Sheet */
+  #sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    height: calc(100% - 320px - env(safe-area-inset-top)); min-height: 240px;
+    display: flex; flex-direction: column; background: var(--sheet); color: var(--ink);
+    border-radius: 26px 26px 0 0; transform: translate3d(0, 0, 0); will-change: transform; outline: none;
+  }
+  .shadow { position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 -10px 32px #04120f73; pointer-events: none; will-change: opacity; }
+  /* Extra surface, so pulling past the top never reveals a gap below */
+  #sheet::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 160px; background: var(--sheet); }
+  .head { position: relative; flex: none; display: flex; align-items: center; height: 84px; padding: 18px 14px 0 24px; touch-action: none; cursor: grab; }
+  .dragging, .dragging * { cursor: grabbing !important; }
+  .grip { position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: #8ba598; transition: transform .18s ease-out, background-color .18s; }
+  .dragging .grip { transform: scaleX(1.25); background: var(--ink-muted); }
+  .head div { flex: 1; min-width: 0; }
+  .head h2 { font-size: 21px; line-height: 27px; font-weight: 700; letter-spacing: -.01em; }
+  .head p { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+  .head button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+  .head button:active { background: var(--press); }
+
+  #list {
+    flex: 1; min-height: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+    padding: 0 12px calc(20px + env(safe-area-inset-bottom)); scrollbar-width: none;
+  }
+  #list::-webkit-scrollbar { display: none; }
+  .row { display: flex; align-items: center; gap: 14px; width: 100%; height: 64px; padding: 0 12px; border-radius: 14px; text-align: left; touch-action: pan-y; }
+  .row:active { background: var(--press); }
+  .dragging .row:active { background: none; }
+  .row:focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+  .head button:focus-visible { outline-color: var(--ink); }
+  .row svg { flex: none; width: 48px; height: 48px; border-radius: 9px; }
+  .row span { flex: 1; min-width: 0; }
+  .row b, .row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row b { font-weight: 600; line-height: 22px; }
+  .row small { font-size: 14px; line-height: 19px; color: var(--ink-muted); }
+  .row time { font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="phone playing" id="phone">
+  <p class="source">Playing from Slow Harbour</p>
+  <div class="art" id="art" aria-hidden="true"></div>
+  <div class="meta" id="meta"><h1 id="title"></h1><p id="artist"></p></div>
+
+  <div class="deck" id="deck">
+    <div>
+      <input class="seek" id="seek" type="range" min="0" value="0" step="1" aria-label="Position in song">
+      <div class="times"><span id="now">0:00</span><span id="total"></span></div>
+    </div>
+    <div class="controls">
+      <button id="prev" aria-label="Previous song"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5.5v13a1 1 0 0 1-1.5.8L8 12.8v5.7a1.2 1.2 0 0 1-2.4 0v-13a1.2 1.2 0 0 1 2.4 0v5.7l10.5-6.5a1 1 0 0 1 1.5.8z"/></svg></button>
+      <button class="main" data-play aria-label="Pause"><svg class="i-play" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9z"/></svg><svg class="i-pause" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.4"/><rect x="14" y="4" width="4.5" height="16" rx="1.4"/></svg></button>
+      <button id="next" aria-label="Next song"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5v13a1 1 0 0 0 1.5.8L16 12.8v5.7a1.2 1.2 0 0 0 2.4 0v-13a1.2 1.2 0 0 0-2.4 0v5.7L5.5 4.7A1 1 0 0 0 4 5.5z"/></svg></button>
+    </div>
+    <button id="open" aria-controls="sheet" aria-expanded="true"><b>Up next</b><span id="peek"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+  </div>
+
+  <section id="sheet" role="region" aria-labelledby="sheet-title" tabindex="-1">
+    <i class="shadow" id="shadow"></i>
+    <header class="head">
+      <i class="grip"></i>
+      <div><h2 id="sheet-title">Up next</h2><p id="count"></p></div>
+      <button data-play aria-label="Pause"><svg class="i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9z"/></svg><svg class="i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.4"/><rect x="14" y="4" width="4.5" height="16" rx="1.4"/></svg></button>
+      <button id="close" aria-label="Close Up next"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    </header>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const phone = $('phone'), sheet = $('sheet'), list = $('list'), openBtn = $('open'),
+        deck = $('deck'), art = $('art'), meta = $('meta'), shadow = $('shadow'), seek = $('seek');
+
+  /* ---------- Songs (playback is simulated, there is no audio) ---------- */
+
+  // Cover drawings: [background, shape, second shape]
+  const covers = [
+    (a, b, c) => `<rect width="100" height="100" fill="${a}"/><circle cx="50" cy="50" r="27" fill="${b}"/><path d="M0 56h100v44H0z" fill="${c}"/><path d="M27 63h46M33 71h34M39 79h22M45 87h10" stroke="${b}" stroke-width="3.4" stroke-linecap="round"/>`,
+    (a, b, c) => `<rect width="100" height="100" fill="${a}"/><g fill="none" stroke-width="9"><circle cx="0" cy="100" r="30" stroke="${b}"/><circle cx="0" cy="100" r="52" stroke="${c}"/><circle cx="0" cy="100" r="74" stroke="${b}"/><circle cx="0" cy="100" r="96" stroke="${c}"/></g>`,
+    (a, b, c) => `<rect width="100" height="100" fill="${a}"/><path d="M0 50A50 50 0 0 1 50 0v50zM100 50a50 50 0 0 1-50 50V50z" fill="${b}"/><path d="M50 0a50 50 0 0 0 50 50V0zM0 50h50a50 50 0 0 1-50 50z" fill="${c}"/>`,
+    (a, b, c) => `<rect width="100" height="100" fill="${a}"/><circle cx="60" cy="40" r="25" fill="${b}"/><circle cx="49" cy="34" r="23" fill="${a}"/><path d="M0 82l28-20 22 15 24-18 26 19v22H0z" fill="${c}"/>`
+  ];
+  const song = (title, artist, length, kind, ...colors) =>
+    ({ title, artist, length, svg: `<svg viewBox="0 0 100 100" aria-hidden="true">${covers[kind](...colors)}</svg>` });
+  let queue = [
+    song('Last Ferry Home', 'Marlo Quay', 227, 0, '#f6cfa0', '#f0562b', '#1f6a68'),
+    song('Paper Lanterns', 'Ines Okafor', 198, 1, '#f3e2c0', '#d8432f', '#23506e'),
+    song('Salt on the Window', 'The Low Tides', 254, 3, '#23375e', '#f7d774', '#4f7fa3'),
+    song('Tangerine Hours', 'Juno Vale', 183, 2, '#ffe0b8', '#f07a2a', '#8a2f4b'),
+    song('Slow Harbour', 'Marlo Quay', 312, 0, '#b9d8d3', '#f5f0dc', '#2b4d68'),
+    song('Second Floor Radio', 'Pim & Astrid', 205, 1, '#23433b', '#9fcf8d', '#f2c14e'),
+    song('Kites in February', 'Oslo Garden', 241, 2, '#d7e4ea', '#3a6ea5', '#ef6f53'),
+    song('Moth Season', 'Ines Okafor', 219, 3, '#5a2a3d', '#f3b79b', '#c4573f'),
+    song('Quiet Machines', 'Tall Ship', 276, 1, '#c9c4e0', '#3c3a66', '#e8785a'),
+    song('Before the Rain', 'Juno Vale', 234, 0, '#7f9fb0', '#f3e9c6', '#27404f')
+  ];
+  let position = 48, playing = true;
+  const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function showTime() {
+    seek.value = position;
+    seek.style.setProperty('--fill', position / queue[0].length * 100 + '%');
+    seek.setAttribute('aria-valuetext', `${clock(position)} of ${clock(queue[0].length)}`);
+    $('now').textContent = clock(position);
+  }
+  function showQueue() {
+    const [current, ...rest] = queue;
+    art.innerHTML = current.svg;
+    $('title').textContent = current.title;
+    $('artist').textContent = current.artist;
+    $('total').textContent = clock(current.length);
+    $('peek').textContent = rest[0].title;
+    $('count').textContent = `${rest.length} songs, ${Math.round(rest.reduce((n, s) => n + s.length, 0) / 60)} min`;
+    seek.max = current.length;
+    list.replaceChildren(...rest.map((s, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button class="row">${s.svg}<span><b></b><small></small></span><time>${clock(s.length)}</time></button>`;
+      li.querySelector('b').textContent = s.title;
+      li.querySelector('small').textContent = s.artist;
+      li.firstChild.addEventListener('click', e => {
+        skip(i + 1);
+        setPlaying(true);
+        if (e.detail === 0) list.querySelector('button').focus();
+      });
+      return li;
+    }));
+    list.scrollTop = 0;
+    showTime();
+  }
+  function skip(n) {
+    queue = [...queue.slice(n), ...queue.slice(0, n)];   // -1 goes back one
+    position = 0;
+    showQueue();
+  }
+  function setPlaying(on) {
+    playing = on;
+    phone.classList.toggle('playing', on);
+    document.querySelectorAll('[data-play]').forEach(b => b.setAttribute('aria-label', on ? 'Pause' : 'Play'));
+  }
+  document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => setPlaying(!playing)));
+  $('next').addEventListener('click', () => skip(1));
+  $('prev').addEventListener('click', () => {
+    if (position > 3) { position = 0; showTime(); } else skip(-1);
+  });
+  seek.addEventListener('input', () => { position = +seek.value; showTime(); });
+  let lastTick = performance.now();
+  setInterval(() => {
+    const t = performance.now(), dt = (t - lastTick) / 1000;
+    lastTick = t;
+    if (!playing) return;
+    position += dt;
+    if (position >= queue[0].length) {
+      // Don't rebuild the list under a finger
+      if (gesture) position = queue[0].length; else return skip(1);
+    }
+    showTime();
+  }, 500);
+
+  /* ---------- Sheet position: y = 0 is open, y = H is closed ---------- */
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const OPEN_ART = 160;           // artwork size while the sheet is open
+  let H = 1, y = 0, isOpen = true;
+  let artShift = 0, artScale = 1, metaShift = 0;
+  let spring = null;              // { raf, velocity } while moving by itself
+  let gesture = null;
+  let swallowClick = false;
+
+  function measure() {
+    H = sheet.offsetHeight;
+    const size = art.offsetWidth, top = $('phone').firstElementChild.offsetTop + 66;
+    artScale = Math.min(1, OPEN_ART / size);
+    artShift = top - art.offsetTop;
+    metaShift = top + size * artScale + 12 - meta.offsetTop;
+  }
+  function render(next) {
+    y = next;
+    const p = Math.min(1, Math.max(0, 1 - y / H));
+    sheet.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    art.style.transform = `translate3d(0, ${(artShift * p).toFixed(2)}px, 0) scale(${(1 + (artScale - 1) * p).toFixed(4)})`;
+    meta.style.transform = `translate3d(0, ${(metaShift * p).toFixed(2)}px, 0)`;
+    shadow.style.opacity = Math.min(1, p * 6);
+  }
+
+  function stop() {
+    const v = spring ? spring.velocity : 0;
+    if (spring) cancelAnimationFrame(spring.raf);
+    spring = null;
+    return v;
+  }
+  function rest() {
+    spring = null;
+    render(isOpen ? 0 : H);
+    sheet.inert = !isOpen;
+  }
+  // Closed-form damped spring: same motion at any refresh rate, and it
+  // starts at the exact speed the finger (or previous spring) had.
+  function springTo(target, v0) {
+    stop();
+    if (calm.matches) {
+      if (isOpen && y > 0) sheet.animate([{ opacity: 0 }, { opacity: 1 }], 160);
+      return rest();
+    }
+    const w = 2 * Math.PI / 0.36, z = isOpen ? 0.88 : 0.999;
+    const wd = w * Math.sqrt(1 - z * z), A = y - target, B = (v0 + z * w * A) / wd;
+    const begin = performance.now();
+    const me = spring = { raf: 0, velocity: v0 };
+    const frame = now => {
+      const t = Math.max(0, now - begin) / 1000;
+      const e = Math.exp(-z * w * t), c = Math.cos(wd * t), s = Math.sin(wd * t);
+      const x = e * (A * c + B * s);
+      me.velocity = e * ((B * wd - z * w * A) * c - (A * wd + z * w * B) * s);
+      if ((!isOpen && t > 0 && x >= 0) || (Math.abs(x) < 0.3 && Math.abs(me.velocity) < 12)) return rest();
+      render(target + x);
+      me.raf = requestAnimationFrame(frame);
+    };
+    me.raf = requestAnimationFrame(frame);
+  }
+  function setOpen(open, velocity = stop()) {
+    isOpen = open;
+    openBtn.setAttribute('aria-expanded', open);
+    if (open) {
+      sheet.inert = false;
+      if (deck.contains(document.activeElement)) sheet.focus({ preventScroll: true });
+      deck.inert = true;          // it is covered by the sheet
+    } else {
+      // The sheet stays touchable until it lands, so it can be caught mid-close
+      deck.inert = false;
+      if (sheet.contains(document.activeElement)) openBtn.focus({ preventScroll: true });
+    }
+    springTo(open ? 0 : H, velocity);
+  }
+
+  openBtn.addEventListener('click', () => setOpen(true));
+  $('close').addEventListener('click', () => setOpen(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && !gesture) setOpen(false); });
+
+  /* ---------- Drag ---------- */
+
+  // Past the open position the sheet follows with growing resistance
+  const LIMIT = 80, PULL = 0.5;
+  const resist = raw => raw >= 0 ? Math.min(raw, H) : -LIMIT * (1 - 1 / (1 - raw * PULL / LIMIT));
+  const unresist = at => at >= 0 ? at : -(LIMIT / PULL) * (1 / (1 - Math.min(0.95, -at / LIMIT)) - 1);
+
+  function down(e) {
+    if (gesture || !e.isPrimary || e.button !== 0) return;
+    swallowClick = false;
+    const caught = !!spring;
+    const inList = list.contains(e.target);
+    if (inList && !caught && list.scrollTop > 0) return;   // plain scrolling
+    stop();
+    gesture = {
+      id: e.pointerId, target: e.currentTarget, x0: e.clientX, y0: e.clientY, from: unresist(y),
+      inList, caught, dragging: false,
+      slop: inList || e.target.closest('button') ? 6 : 0,  // the header answers at once
+      samples: [{ t: e.timeStamp, y: e.clientY }]
+    };
+  }
+
+  function move(e) {
+    const g = gesture;
+    if (!g || e.pointerId !== g.id) return;
+    const dy = e.clientY - g.y0, dx = e.clientX - g.x0;
+    if (!g.dragging) {
+      if (g.inList && !g.caught && (dy < -g.slop || (Math.abs(dx) > g.slop && Math.abs(dx) > Math.abs(dy)))) {
+        gesture = null;           // a scroll or a sideways swipe
+        return;
+      }
+      if (Math.abs(dy) <= g.slop) return;
+      g.dragging = true;
+      g.y0 += Math.sign(dy) * g.slop;                      // no jump when the drag begins
+      swallowClick = g.slop > 0;
+      phone.classList.add('dragging');
+      try { g.target.setPointerCapture(g.id); } catch {}
+    }
+    g.samples.push({ t: e.timeStamp, y: e.clientY });
+    while (g.samples.length > 2 && e.timeStamp - g.samples[0].t > 90) g.samples.shift();
+    render(resist(g.from + e.clientY - g.y0));
+  }
+
+  function releaseVelocity(g, t) {
+    const a = g.samples[0], b = g.samples[g.samples.length - 1];
+    if (a === b || t - b.t > 60) return 0;                 // finger was held still
+    const v = (b.y - a.y) / Math.max(8, b.t - a.t) * 1000;
+    return Math.max(-5000, Math.min(5000, v));
+  }
+
+  function up(e) {
+    const g = gesture;
+    if (!g || e.pointerId !== g.id) return;
+    gesture = null;
+    phone.classList.remove('dragging');
+    if (!g.dragging) {
+      if (g.caught) setOpen(isOpen, 0);
+      return;
+    }
+    if (e.type === 'pointercancel') return setOpen(isOpen, 0);
+    let v = releaseVelocity(g, e.timeStamp);
+    // A flick decides by direction; a slow release decides by where it is heading
+    const open = Math.abs(v) > 450 ? v < 0 : y + v * 0.12 < H * 0.45;
+    if (y < 0) v *= 0.15;
+    setOpen(open, v);
+  }
+
+  sheet.addEventListener('pointerdown', down);
+  openBtn.addEventListener('pointerdown', down);           // swipe up on the bar also opens
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+
+  // With the list at its top, a downward pull belongs to the sheet, not to scrolling
+  list.addEventListener('touchmove', e => {
+    const g = gesture;
+    if (g && e.cancelable && (g.dragging || g.caught || e.touches[0].clientY > g.y0)) e.preventDefault();
+  }, { passive: false });
+
+  // Releasing a drag on top of a button must not press it
+  phone.addEventListener('click', e => {
+    if (swallowClick && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); }
+    swallowClick = false;
+  }, true);
+  phone.addEventListener('dragstart', e => e.preventDefault());
+
+  addEventListener('resize', () => {
+    measure();
+    if (gesture) return;
+    stop();
+    rest();
+  });
+
+  showQueue();
+  measure();
+  deck.inert = true;
+  rest();
+})();
+</script>
+</body>
+</html>

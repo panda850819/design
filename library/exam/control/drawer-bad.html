@@ -1,0 +1,7 @@
+<!doctype html><meta name="viewport" content="width=device-width"><style>body{margin:0;background:#333;height:100vh;overflow:hidden}#sheet{position:fixed;inset:auto 0 -80px;height:580px;background:#fff;touch-action:none}#open{margin:40px}</style><button id="open">Up next</button><div id="sheet">Up next</div><script>
+const s=document.getElementById('sheet'),H=500;let y=0,from,start=null;const put=(n,t)=>{y=n;s.style.transition=t;s.style.transform=`translateY(${n}px)`};
+document.getElementById('open').onclick=()=>put(0,'transform .4s');
+s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);from=y;start=e.clientY};
+s.onpointermove=e=>{if(start===null)return;put(Math.max(0,from+e.clientY-start),'transform .4s ease')};
+s.onpointerup=e=>{if(start===null)return;start=null;put(y>H*.6?580:0,'transform .6s linear')};
+</script>

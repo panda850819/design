@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0e12">
+  <title>Up next</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0d11;
+      --bg-outer: #050507;
+      --surface: rgba(24, 25, 32, 0.94);
+      --surface-elevated: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.085);
+      --text: #f5f5f7;
+      --text-dim: rgba(245, 245, 247, 0.64);
+      --text-muted: rgba(245, 245, 247, 0.42);
+      --accent: #7aa7ff;
+      --accent-glow: rgba(122, 167, 255, 0.34);
+      --accent-soft: rgba(122, 167, 255, 0.16);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Background player stage (linked to sheet drag progress) */
+    .player {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) 24px max(22px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(120% 60% at 50% 24%, var(--ambient-a, rgba(72, 114, 214, 0.34)) 0%, rgba(12, 13, 17, 0) 68%),
+        radial-gradient(90% 55% at 85% 60%, var(--ambient-b, rgba(214, 130, 74, 0.2)) 0%, rgba(12, 13, 17, 0) 64%),
+        var(--bg);
+      transform-origin: center top;
+      will-change: transform;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      transition: background-color 160ms ease-out, color 160ms ease-out, transform 120ms ease-out;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .source-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .spacer-top {
+      flex: 1 1 16px;
+      min-height: 8px;
+      max-height: 28px;
+    }
+
+    .artwork-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .artwork {
+      position: relative;
+      width: min(318px, calc(100vw - 56px));
+      aspect-ratio: 1 / 1;
+      max-width: 318px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #273e73 0%, #10172b 58%, #3c2638 100%);
+      box-shadow:
+        0 26px 56px -14px rgba(0, 0, 0, 0.72),
+        0 10px 24px -10px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .player[data-playing="false"] .artwork {
+      transform: scale(0.92);
+    }
+
+    .artwork svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 26px;
+      flex-shrink: 0;
+    }
+
+    .track-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.022em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      margin: 4px 0 0;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.25;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .like-btn.liked {
+      color: #ff6b8b;
+    }
+
+    /* Scrubber */
+    .scrubber-block {
+      margin-top: 18px;
+      flex-shrink: 0;
+    }
+
+    .scrubber-hit {
+      position: relative;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      touch-action: pan-y;
+      cursor: pointer;
+    }
+
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: visible;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: #f5f5f7;
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      transform: scale(1);
+      transition: transform 140ms ease-out;
+    }
+
+    .scrubber-hit[data-scrubbing] .scrubber-thumb {
+      transform: scale(1.45);
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    /* Transport controls */
+    .transport {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      flex-shrink: 0;
+    }
+
+    .transport-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 150ms ease-out;
+    }
+
+    .transport-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .play-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f7;
+      color: #0c0d11;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+      transition: transform 120ms ease-out, opacity 150ms ease-out;
+    }
+
+    .play-btn:active {
+      transform: scale(0.93);
+    }
+
+    .spacer-bottom {
+      flex: 1 1 14px;
+      min-height: 10px;
+    }
+
+    /* Bottom bar containing reachable #open button */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      min-height: 48px;
+    }
+
+    .open-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color 160ms ease-out, transform 120ms ease-out;
+    }
+
+    .open-pill:active {
+      transform: scale(0.95);
+    }
+
+    .open-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    /* Backdrop scrim linked directly to sheet position */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.72);
+      opacity: 0.75;
+      will-change: opacity;
+      touch-action: none;
+    }
+
+    /* Bottom sheet ("Up next") */
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      width: 100%;
+      max-width: 480px;
+      height: min(610px, calc(100dvh - 118px));
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.56);
+      transform: translate3d(0, 0px, 0);
+      will-change: transform;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    /* Skirt below sheet so rubber-banding upward never reveals a gap */
+    .sheet::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% - 1px);
+      height: 160px;
+      background: rgba(24, 25, 32, 0.98);
+      pointer-events: none;
+    }
+
+    .sheet-drag-zone {
+      flex-shrink: 0;
+      touch-action: pan-x;
+      cursor: grab;
+    }
+
+    .sheet[data-swiping] .sheet-drag-zone {
+      cursor: grabbing;
+    }
+
+    .grab-area {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .grab-pill {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: background-color 140ms ease-out, width 140ms ease-out;
+    }
+
+    .sheet[data-swiping] .grab-pill {
+      background: rgba(255, 255, 255, 0.48);
+      width: 44px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 14px 12px 20px;
+    }
+
+    .sheet-title-group {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .close-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      transition: background-color 150ms ease-out, color 150ms ease-out, transform 120ms ease-out;
+    }
+
+    .close-btn::before {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: -1;
+    }
+
+    .close-btn {
+      position: relative;
+      z-index: 0;
+    }
+
+    .close-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Compact now-playing strip inside the sheet */
+    .now-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 14px 8px;
+      padding: 8px 8px 8px 10px;
+      border-radius: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      flex-shrink: 0;
+      touch-action: pan-x;
+    }
+
+    .mini-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .mini-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .mini-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .mini-artist {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .eq span {
+      display: block;
+      width: 2.5px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--accent);
+      transform-origin: bottom center;
+      transform: scaleY(0.3);
+      transition: transform 220ms ease-out;
+    }
+
+    .mini-play {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+      transition: background-color 150ms ease-out, transform 120ms ease-out;
+    }
+
+    .mini-play:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      touch-action: pan-x;
+    }
+
+    /* Queue list */
+    .queue {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 2px 10px 16px;
+      margin: 0;
+      list-style: none;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 60px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      text-align: left;
+      transition: background-color 140ms ease-out, transform 120ms ease-out;
+    }
+
+    .queue-item:active {
+      transform: scale(0.985);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .queue-item[aria-current="true"] {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .queue-thumb {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .queue-thumb svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .queue-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .queue-title {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-item[aria-current="true"] .queue-title {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .queue-artist {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-duration {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      padding-left: 4px;
+    }
+
+    /* Enlarged subtle hit area for compact icons if needed */
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
+      .icon-btn.active:hover {
+        background: rgba(122, 167, 255, 0.24);
+      }
+      .transport-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .play-btn:hover {
+        opacity: 0.92;
+      }
+      .open-pill:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .close-btn:hover {
+        color: var(--text);
+      }
+      .close-btn:hover::before {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .mini-play:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .queue-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    /* Compact viewport fallback */
+    @media (max-height: 740px) {
+      .artwork {
+        width: min(260px, calc(100vw - 72px));
+      }
+      .track-meta {
+        margin-top: 18px;
+      }
+      .sheet {
+        height: min(560px, calc(100dvh - 96px));
+      }
+    }
+
+    /* Reduced motion: direct tracking stays, decorative transitions stop */
+    @media (prefers-reduced-motion: reduce) {
+      .artwork,
+      .icon-btn,
+      .transport-btn,
+      .play-btn,
+      .open-pill,
+      .close-btn,
+      .mini-play,
+      .queue-item,
+      .grab-pill,
+      .scrubber-thumb,
+      .eq span {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="player" id="player" data-playing="true">
+      <header class="player-top">
+        <button class="icon-btn" type="button" id="collapse-player-btn" aria-label="Show queue" data-role="open-alias">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="source-pill">
+          <span class="source-dot" aria-hidden="true"></span>
+          <span>Lossless · Studio</span>
+        </div>
+
+        <button class="icon-btn" type="button" id="more-btn" aria-label="More options">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.9"></circle>
+            <circle cx="12" cy="12" r="1.9"></circle>
+            <circle cx="19" cy="12" r="1.9"></circle>
+          </svg>
+        </button>
+      </header>
+
+      <div class="spacer-top"></div>
+
+      <div class="artwork-wrap">
+        <div class="artwork" id="artwork" aria-hidden="true"></div>
+      </div>
+
+      <section class="track-meta" aria-label="Now playing">
+        <div class="track-text">
+          <h1 class="track-title" id="track-title">Midnight Harbour</h1>
+          <p class="track-artist" id="track-artist">Sora Takahashi · Night Drive</p>
+        </div>
+        <button class="icon-btn like-btn" type="button" id="like-btn" aria-label="Like song" aria-pressed="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </section>
+
+      <div class="scrubber-block">
+        <div class="scrubber-hit" id="scrubber" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="222" aria-valuenow="68">
+          <div class="scrubber-track">
+            <div class="scrubber-fill" id="scrubber-fill"></div>
+            <div class="scrubber-thumb" id="scrubber-thumb"></div>
+          </div>
+        </div>
+        <div class="time-row">
+          <span id="time-elapsed">1:08</span>
+          <span id="time-remaining">-2:34</span>
+        </div>
+      </div>
+
+      <div class="transport" aria-label="Playback controls">
+        <button class="transport-btn" type="button" id="prev-btn" aria-label="Previous track">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 5a1 1 0 0 1 1 1v5.1l9.8-5.9A1.1 1.1 0 0 1 18.5 6.1v11.8a1.1 1.1 0 0 1-1.7.9L7 12.9V18a1 1 0 1 1-2 0V6a1 1 0 0 1 1-1z"></path>
+          </svg>
+        </button>
+
+        <button class="play-btn" type="button" id="play-btn" aria-label="Pause">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="play-icon"></svg>
+        </button>
+
+        <button class="transport-btn" type="button" id="next-btn" aria-label="Next track">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18 5a1 1 0 0 0-1 1v5.1L7.2 5.2a1.1 1.1 0 0 0-1.7.9v11.8a1.1 1.1 0 0 0 1.7.9L17 12.9V18a1 1 0 1 0 2 0V6a1 1 0 0 0-1-1z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="spacer-bottom"></div>
+
+      <footer class="bottom-bar">
+        <button class="icon-btn" type="button" id="lyrics-btn" aria-label="Audio output">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"></path>
+            <polygon points="12 15 17 21 7 21 12 15"></polygon>
+          </svg>
+        </button>
+
+        <button class="open-pill" type="button" id="open" aria-controls="sheet" aria-expanded="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Up next</span>
+          <span class="open-count" id="open-count">7</span>
+        </button>
+
+        <button class="icon-btn" type="button" id="share-btn" aria-label="Share track">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </button>
+      </footer>
+    </main>
+
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+    <aside class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" aria-hidden="false">
+      <div class="sheet-drag-zone" id="sheet-header-drag">
+        <div class="grab-area" aria-hidden="true">
+          <span class="grab-pill"></span>
+        </div>
+
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <h2 class="sheet-title" id="sheet-title">Up next</h2>
+            <p class="sheet-subtitle" id="sheet-subtitle">Playing from Night Drive · 7 tracks</p>
+          </div>
+          <div class="sheet-actions" data-swipe-ignore>
+            <button class="icon-btn" type="button" id="shuffle-btn" aria-label="Shuffle queue" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+            </button>
+            <button class="icon-btn" type="button" id="repeat-btn" aria-label="Repeat mode: off" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </button>
+            <button class="close-btn" type="button" id="close-btn" aria-label="Close Up next">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="now-strip" id="now-strip">
+        <div class="mini-art" id="mini-art" aria-hidden="true"></div>
+        <div class="mini-meta">
+          <div class="mini-title" id="mini-title">Midnight Harbour</div>
+          <div class="mini-artist" id="mini-artist">Sora Takahashi</div>
+        </div>
+        <div class="eq" id="eq" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <button class="mini-play" type="button" id="mini-play-btn" aria-label="Pause" data-swipe-ignore>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="mini-play-icon"></svg>
+        </button>
+      </div>
+
+      <div class="section-label" id="queue-label">
+        <span>Queue</span>
+        <span id="queue-hint">Drag down to close</span>
+      </div>
+
+      <ul class="queue" id="queue" role="list"></ul>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TRACKS = [
+        {
+          id: 't1',
+          title: 'Midnight Harbour',
+          artist: 'Sora Takahashi',
+          album: 'Night Drive',
+          duration: 222,
+          accent: '#7aa7ff',
+          glow: 'rgba(122, 167, 255, 0.34)',
+          soft: 'rgba(122, 167, 255, 0.16)',
+          ambA: 'rgba(72, 114, 214, 0.38)',
+          ambB: 'rgba(218, 132, 74, 0.22)',
+          art: ['#1b2c59', '#0e1326', '#f0a26b', '#6ea4ff', 'horizon']
+        },
+        {
+          id: 't2',
+          title: 'Glass Rain',
+          artist: 'Maren Lind',
+          album: 'Stillwater',
+          duration: 248,
+          accent: '#63d6be',
+          glow: 'rgba(99, 214, 190, 0.32)',
+          soft: 'rgba(99, 214, 190, 0.16)',
+          ambA: 'rgba(46, 158, 146, 0.36)',
+          ambB: 'rgba(94, 134, 188, 0.20)',
+          art: ['#12383b', '#0a141c', '#63d6be', '#8eb6ff', 'rings']
+        },
+        {
+          id: 't3',
+          title: 'Paper Lanterns',
+          artist: 'Kenji & The Drift',
+          album: 'Late Summer',
+          duration: 199,
+          accent: '#ff9671',
+          glow: 'rgba(255, 150, 113, 0.32)',
+          soft: 'rgba(255, 150, 113, 0.16)',
+          ambA: 'rgba(196, 82, 88, 0.34)',
+          ambB: 'rgba(244, 174, 88, 0.22)',
+          art: ['#4b1d30', '#160d18', '#ff9671', '#ffd07b', 'orbs']
+        },
+        {
+          id: 't4',
+          title: 'Saltwater Static',
+          artist: 'Noemi Cruz',
+          album: 'Low Tide Radio',
+          duration: 266,
+          accent: '#69c6ff',
+          glow: 'rgba(105, 198, 255, 0.32)',
+          soft: 'rgba(105, 198, 255, 0.16)',
+          ambA: 'rgba(44, 128, 188, 0.36)',
+          ambB: 'rgba(232, 198, 108, 0.18)',
+          art: ['#10324a', '#0a1420', '#69c6ff', '#f3d085', 'wave']
+        },
+        {
+          id: 't5',
+          title: 'Late Tram to Shinjuku',
+          artist: 'Yuto Aoki',
+          album: 'Line 14',
+          duration: 174,
+          accent: '#c58cff',
+          glow: 'rgba(197, 140, 255, 0.34)',
+          soft: 'rgba(197, 140, 255, 0.16)',
+          ambA: 'rgba(128, 66, 194, 0.36)',
+          ambB: 'rgba(240, 112, 160, 0.22)',
+          art: ['#2b1548', '#0e0b1a', '#c58cff', '#ff7fb6', 'prism']
+        },
+        {
+          id: 't6',
+          title: 'Sunday Vinyl',
+          artist: 'Clairmont',
+          album: 'Warm Rooms',
+          duration: 231,
+          accent: '#f0b67a',
+          glow: 'rgba(240, 182, 122, 0.30)',
+          soft: 'rgba(240, 182, 122, 0.15)',
+          ambA: 'rgba(168, 104, 58, 0.34)',
+          ambB: 'rgba(122, 74, 54, 0.22)',
+          art: ['#4a2a1b', '#18100d', '#f0b67a', '#d47459', 'vinyl']
+        },
+        {
+          id: 't7',
+          title: 'After the Fog',
+          artist: 'Tomasz Kowalski',
+          album: 'North Shore',
+          duration: 255,
+          accent: '#9db8e8',
+          glow: 'rgba(157, 184, 232, 0.30)',
+          soft: 'rgba(157, 184, 232, 0.15)',
+          ambA: 'rgba(66, 86, 124, 0.34)',
+          ambB: 'rgba(120, 152, 168, 0.20)',
+          art: ['#1f2938', '#0c1018', '#9db8e8', '#d7e3f5', 'mist']
+        }
+      ];
+
+      function buildArtSvg(track, seed) {
+        const [c1, c2, c3, c4, motif] = track.art;
+        const gid = 'g' + seed;
+        const rad = 'r' + seed;
+        let shape = '';
+        if (motif === 'horizon') {
+          shape =
+            '<circle cx="160" cy="148" r="68" fill="' + c3 + '" opacity="0.85"/>' +
+            '<circle cx="160" cy="148" r="98" fill="none" stroke="' + c4 + '" stroke-opacity="0.28" stroke-width="1.5"/>' +
+            '<rect x="0" y="182" width="320" height="138" fill="' + c2 + '" opacity="0.88"/>' +
+            '<line x1="28" y1="206" x2="292" y2="206" stroke="' + c3 + '" stroke-opacity="0.34" stroke-width="2"/>' +
+            '<line x1="64" y1="228" x2="256" y2="228" stroke="' + c4 + '" stroke-opacity="0.24" stroke-width="2"/>' +
+            '<line x1="96" y1="250" x2="224" y2="250" stroke="' + c3 + '" stroke-opacity="0.18" stroke-width="2"/>';
+        } else if (motif === 'rings') {
+          shape =
+            '<circle cx="160" cy="160" r="118" fill="none" stroke="' + c3 + '" stroke-opacity="0.22" stroke-width="2"/>' +
+            '<circle cx="160" cy="160" r="88" fill="none" stroke="' + c4 + '" stroke-opacity="0.34" stroke-width="2"/>' +
+            '<circle cx="160" cy="160" r="58" fill="none" stroke="' + c3 + '" stroke-opacity="0.58" stroke-width="3"/>' +
+            '<circle cx="160" cy="160" r="24" fill="' + c3 + '" opacity="0.82"/>';
+        } else if (motif === 'orbs') {
+          shape =
+            '<circle cx="110" cy="130" r="56" fill="' + c3 + '" opacity="0.82"/>' +
+            '<circle cx="212" cy="196" r="64" fill="' + c4 + '" opacity="0.55"/>' +
+            '<circle cx="196" cy="96" r="24" fill="' + c4 + '" opacity="0.72"/>';
+        } else if (motif === 'wave') {
+          shape =
+            '<circle cx="222" cy="94" r="34" fill="' + c4 + '" opacity="0.82"/>' +
+            '<path d="M0 190 Q80 140 160 185 T320 175 L320 320 L0 320 Z" fill="' + c3 + '" opacity="0.26"/>' +
+            '<path d="M0 222 Q90 178 180 218 T320 208 L320 320 L0 320 Z" fill="' + c1 + '" opacity="0.82"/>';
+        } else if (motif === 'prism') {
+          shape =
+            '<polygon points="160,54 268,238 52,238" fill="none" stroke="' + c3 + '" stroke-width="3" stroke-opacity="0.82"/>' +
+            '<polygon points="160,96 230,218 90,218" fill="' + c4 + '" opacity="0.28"/>' +
+            '<line x1="20" y1="168" x2="300" y2="128" stroke="' + c4 + '" stroke-width="2" stroke-opacity="0.55"/>';
+        } else if (motif === 'vinyl') {
+          shape =
+            '<circle cx="160" cy="160" r="112" fill="#120d0c" stroke="' + c3 + '" stroke-opacity="0.2" stroke-width="2"/>' +
+            '<circle cx="160" cy="160" r="88" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>' +
+            '<circle cx="160" cy="160" r="68" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5"/>' +
+            '<circle cx="160" cy="160" r="40" fill="' + c4 + '" opacity="0.9"/>' +
+            '<circle cx="160" cy="160" r="10" fill="' + c2 + '"/>';
+        } else {
+          shape =
+            '<path d="M0 175 Q90 128 190 164 T320 150 L320 320 L0 320 Z" fill="' + c3 + '" opacity="0.24"/>' +
+            '<path d="M0 215 Q110 182 210 212 T320 202 L320 320 L0 320 Z" fill="' + c4 + '" opacity="0.2"/>' +
+            '<circle cx="112" cy="108" r="28" fill="' + c4 + '" opacity="0.72"/>';
+        }
+
+        return (
+          '<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="' + c1 + '"/>' +
+                '<stop offset="100%" stop-color="' + c2 + '"/>' +
+              '</linearGradient>' +
+              '<radialGradient id="' + rad + '" cx="30%" cy="22%" r="72%">' +
+                '<stop offset="0%" stop-color="' + c3 + '" stop-opacity="0.32"/>' +
+                '<stop offset="100%" stop-color="' + c2 + '" stop-opacity="0"/>' +
+              '</radialGradient>' +
+            '</defs>' +
+            '<rect width="320" height="320" fill="url(#' + gid + ')"/>' +
+            '<rect width="320" height="320" fill="url(#' + rad + ')"/>' +
+            shape +
+          '</svg>'
+        );
+      }
+
+      const PLAY_PATH = '<path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.9l11.2-7.2c.6-.4.6-1.4 0-1.8L9.1 3.9c-.7-.4-1.6.1-1.6.9z"></path>';
+      const PAUSE_PATH = '<rect x="6" y="4" width="4.4" height="16" rx="1.6"></rect><rect x="13.6" y="4" width="4.4" height="16" rx="1.6"></rect>';
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function clamp(v, min, max) {
+        return v < min ? min : v > max ? max : v;
+      }
+
+      /* DOM references */
+      const player = document.getElementById('player');
+      const backdrop = document.getElementById('backdrop');
+      const sheet = document.getElementById('sheet');
+      const openBtn = document.getElementById('open');
+      const collapsePlayerBtn = document.getElementById('collapse-player-btn');
+      const closeBtn = document.getElementById('close-btn');
+      const dragZone = document.getElementById('sheet-header-drag');
+      const nowStrip = document.getElementById('now-strip');
+      const queueLabel = document.getElementById('queue-label');
+      const queueEl = document.getElementById('queue');
+
+      const artworkEl = document.getElementById('artwork');
+      const miniArtEl = document.getElementById('mini-art');
+      const titleEl = document.getElementById('track-title');
+      const artistEl = document.getElementById('track-artist');
+      const miniTitleEl = document.getElementById('mini-title');
+      const miniArtistEl = document.getElementById('mini-artist');
+      const subtitleEl = document.getElementById('sheet-subtitle');
+      const openCountEl = document.getElementById('open-count');
+      const likeBtn = document.getElementById('like-btn');
+      const shuffleBtn = document.getElementById('shuffle-btn');
+      const repeatBtn = document.getElementById('repeat-btn');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const playBtn = document.getElementById('play-btn');
+      const miniPlayBtn = document.getElementById('mini-play-btn');
+      const playIcon = document.getElementById('play-icon');
+      const miniPlayIcon = document.getElementById('mini-play-icon');
+      const scrubber = document.getElementById('scrubber');
+      const scrubberFill = document.getElementById('scrubber-fill');
+      const scrubberThumb = document.getElementById('scrubber-thumb');
+      const elapsedEl = document.getElementById('time-elapsed');
+      const remainingEl = document.getElementById('time-remaining');
+      const eqBars = Array.from(document.querySelectorAll('#eq span'));
+
+      const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* -----------------------------------------------------------
+       * Player state
+       * --------------------------------------------------------- */
+      let currentIndex = 0;
+      let isPlaying = true;
+      let elapsed = 68;
+      let shuffleOn = false;
+      let repeatMode = 0; // 0: off, 1: all, 2: one
+      const likedIds = new Set();
+      let isScrubbing = false;
+
+      function updatePlayUI() {
+        const icon = isPlaying ? PAUSE_PATH : PLAY_PATH;
+        const label = isPlaying ? 'Pause' : 'Play';
+        playIcon.innerHTML = icon;
+        miniPlayIcon.innerHTML = icon;
+        playBtn.setAttribute('aria-label', label);
+        miniPlayBtn.setAttribute('aria-label', label);
+        player.setAttribute('data-playing', isPlaying ? 'true' : 'false');
+        if (!isPlaying || reducedMotionMQ.matches) {
+          eqBars[0].style.transform = 'scaleY(0.32)';
+          eqBars[1].style.transform = 'scaleY(0.55)';
+          eqBars[2].style.transform = 'scaleY(0.28)';
+        }
+      }
+
+      function updateProgressUI() {
+        const t = TRACKS[currentIndex];
+        const pct = clamp((elapsed / t.duration) * 100, 0, 100);
+        scrubberFill.style.width = pct + '%';
+        scrubberThumb.style.left = pct + '%';
+        scrubber.setAttribute('aria-valuemax', String(t.duration));
+        scrubber.setAttribute('aria-valuenow', String(Math.round(elapsed)));
+        elapsedEl.textContent = formatTime(elapsed);
+        remainingEl.textContent = '-' + formatTime(Math.max(0, t.duration - elapsed));
+      }
+
+      function renderQueue() {
+        queueEl.innerHTML = '';
+        TRACKS.forEach(function (track, idx) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'queue-item';
+          btn.setAttribute('aria-current', idx === currentIndex ? 'true' : 'false');
+          btn.innerHTML =
+            '<div class="queue-thumb" aria-hidden="true">' + buildArtSvg(track, 'q' + idx) + '</div>' +
+            '<div class="queue-info">' +
+              '<div class="queue-title">' + track.title + '</div>' +
+              '<div class="queue-artist">' + track.artist + '</div>' +
+            '</div>' +
+            '<span class="queue-duration">' + formatTime(track.duration) + '</span>';
+          btn.addEventListener('click', function () {
+            selectTrack(idx, true);
+          });
+          li.appendChild(btn);
+          queueEl.appendChild(li);
+        });
+      }
+
+      function selectTrack(idx, autoPlay) {
+        currentIndex = (idx + TRACKS.length) % TRACKS.length;
+        const t = TRACKS[currentIndex];
+        elapsed = 0;
+        if (autoPlay) isPlaying = true;
+
+        const root = document.documentElement.style;
+        root.setProperty('--accent', t.accent);
+        root.setProperty('--accent-glow', t.glow);
+        root.setProperty('--accent-soft', t.soft);
+        player.style.setProperty('--ambient-a', t.ambA);
+        player.style.setProperty('--ambient-b', t.ambB);
+
+        artworkEl.innerHTML = buildArtSvg(t, 'hero');
+        miniArtEl.innerHTML = buildArtSvg(t, 'mini');
+        titleEl.textContent = t.title;
+        artistEl.textContent = t.artist + ' · ' + t.album;
+        miniTitleEl.textContent = t.title;
+        miniArtistEl.textContent = t.artist;
+        subtitleEl.textContent = 'Playing from ' + t.album + ' · ' + TRACKS.length + ' tracks';
+        openCountEl.textContent = String(TRACKS.length);
+
+        const isLiked = likedIds.has(t.id);
+        likeBtn.classList.toggle('liked', isLiked);
+        likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+        likeBtn.querySelector('path').setAttribute('fill', isLiked ? 'currentColor' : 'none');
+
+        updatePlayUI();
+        updateProgressUI();
+        renderQueue();
+      }
+
+      function nextTrack() {
+        if (repeatMode === 2) {
+          elapsed = 0;
+          updateProgressUI();
+          return;
+        }
+        if (shuffleOn && TRACKS.length > 1) {
+          let next = currentIndex;
+          while (next === currentIndex) {
+            next = Math.floor(Math.random() * TRACKS.length);
+          }
+          selectTrack(next, true);
+          return;
+        }
+        selectTrack(currentIndex + 1, true);
+      }
+
+      function prevTrack() {
+        if (elapsed > 3) {
+          elapsed = 0;
+          updateProgressUI();
+          return;
+        }
+        selectTrack(currentIndex - 1, true);
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        updatePlayUI();
+      }
+
+      playBtn.addEventListener('click', togglePlay);
+      miniPlayBtn.addEventListener('click', togglePlay);
+      nextBtn.addEventListener('click', nextTrack);
+      prevBtn.addEventListener('click', prevTrack);
+
+      likeBtn.addEventListener('click', function () {
+        const t = TRACKS[currentIndex];
+        if (likedIds.has(t.id)) {
+          likedIds.delete(t.id);
+        } else {
+          likedIds.add(t.id);
+        }
+        const isLiked = likedIds.has(t.id);
+        likeBtn.classList.toggle('liked', isLiked);
+        likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+        likeBtn.querySelector('path').setAttribute('fill', isLiked ? 'currentColor' : 'none');
+      });
+
+      shuffleBtn.addEventListener('click', function () {
+        shuffleOn = !shuffleOn;
+        shuffleBtn.classList.toggle('active', shuffleOn);
+        shuffleBtn.setAttribute('aria-pressed', shuffleOn ? 'true' : 'false');
+      });
+
+      repeatBtn.addEventListener('click', function () {
+        repeatMode = (repeatMode + 1) % 3;
+        const labels = ['Repeat mode: off', 'Repeat mode: all', 'Repeat mode: one'];
+        repeatBtn.classList.toggle('active', repeatMode > 0);
+        repeatBtn.setAttribute('aria-label', labels[repeatMode]);
+        repeatBtn.setAttribute('aria-pressed', repeatMode > 0 ? 'true' : 'false');
+      });
+
+      /* Playback clock + subtle equalizer bar motion (no keyframes) */
+      let lastTick = performance.now();
+      let eqPhase = 0;
+      setInterval(function () {
+        const now = performance.now();
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+        if (isPlaying && !isScrubbing) {
+          elapsed += dt;
+          const dur = TRACKS[currentIndex].duration;
+          if (elapsed >= dur) {
+            nextTrack();
+          } else {
+            updateProgressUI();
+          }
+          if (!reducedMotionMQ.matches) {
+            eqPhase += dt * 7.5;
+            eqBars[0].style.transform = 'scaleY(' + (0.28 + 0.68 * Math.abs(Math.sin(eqPhase))).toFixed(2) + ')';
+            eqBars[1].style.transform = 'scaleY(' + (0.24 + 0.72 * Math.abs(Math.sin(eqPhase * 1.27 + 1.1))).toFixed(2) + ')';
+            eqBars[2].style.transform = 'scaleY(' + (0.22 + 0.62 * Math.abs(Math.sin(eqPhase * 0.94 + 2.3))).toFixed(2) + ')';
+          }
+        }
+      }, 180);
+
+      /* Interactive scrubber */
+      function setScrubFromClientX(clientX) {
+        const rect = scrubber.getBoundingClientRect();
+        const ratio = clamp((clientX - rect.left) / Math.max(rect.width, 1), 0, 1);
+        elapsed = ratio * TRACKS[currentIndex].duration;
+        updateProgressUI();
+      }
+
+      scrubber.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary) return;
+        isScrubbing = true;
+        scrubber.setAttribute('data-scrubbing', '');
+        try { scrubber.setPointerCapture(e.pointerId); } catch (_) {}
+        setScrubFromClientX(e.clientX);
+      });
+
+      scrubber.addEventListener('pointermove', function (e) {
+        if (!isScrubbing) return;
+        setScrubFromClientX(e.clientX);
+      });
+
+      function endScrub() {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        scrubber.removeAttribute('data-scrubbing');
+      }
+      scrubber.addEventListener('pointerup', endScrub);
+      scrubber.addEventListener('pointercancel', endScrub);
+
+      scrubber.addEventListener('keydown', function (e) {
+        const dur = TRACKS[currentIndex].duration;
+        if (e.key === 'ArrowRight') {
+          elapsed = clamp(elapsed + 5, 0, dur);
+          updateProgressUI();
+        } else if (e.key === 'ArrowLeft') {
+          elapsed = clamp(elapsed - 5, 0, dur);
+          updateProgressUI();
+        }
+      });
+
+      /* -----------------------------------------------------------
+       * Bottom Sheet Gesture & Spring Physics Engine
+       *
+       * Follows:
+       *  - TRACK phase: 1:1 direct transform writes, no transition/spring
+       *  - Rubber-band resistance above open position (slope 0.2)
+       *  - Velocity tracked from last non-zero move (0 if rested > 50ms)
+       *  - Dismiss on distance (~42% travel) OR velocity (> 500 px/s)
+       *  - Flick back (velocity < -200 px/s) wins over distance
+       *  - pointercancel always returns to open and skips both tests
+       *  - Interruptible: pointerdown reads getComputedStyle transform
+       *  - Bounce only on drag snap-back (0.2); zero bounce on buttons
+       *  - Linked values: backdrop opacity & player scale from same y
+       *  - Reduced motion: tracking stays 1:1, release eases without bounce
+       * --------------------------------------------------------- */
+      const RUBBER_COEF = 0.2;
+      const RUBBER_CURVE = 0.0016; // soft asymptotic resistance
+      const DISMISS_RATIO = 0.42;
+      const FLICK_DISMISS_VEL = 500; // px/s downward
+      const FLICK_CANCEL_VEL = -200; // px/s upward
+      const REST_TIMEOUT_MS = 50;
+      const MAX_VELOCITY = 3600;
+
+      let sheetY = 0; // current rendered translateY in px
+      let currentVelocity = 0; // px/s
+      let isOpen = true;
+      let animRaf = 0;
+      let animActive = false;
+
+      let dragging = false;
+      let dragPointerId = null;
+      let pendingQueueDrag = false;
+      let pendingPointerId = null;
+      let pendingStartX = 0;
+      let pendingStartY = 0;
+      let startPointerY = 0;
+      let startRawY = 0;
+      let lastMove = { t: 0, y: 0, velocity: 0 };
+
+      function getMetrics() {
+        const h = sheet.offsetHeight || Math.round(window.innerHeight * 0.72);
+        const closedY = h + 40; // past bottom edge of viewport
+        return { height: h, closedY: closedY };
+      }
+
+      function rubberBand(rawY) {
+        if (rawY >= 0) return rawY;
+        const overscroll = -rawY;
+        return -((overscroll * RUBBER_COEF) / (1 + overscroll * RUBBER_CURVE));
+      }
+
+      function invertRubberBand(y) {
+        if (y >= 0) return y;
+        const d = Math.min(-y, RUBBER_COEF / RUBBER_CURVE - 1);
+        return -(d / (RUBBER_COEF - RUBBER_CURVE * d));
+      }
+
+      function readComputedY() {
+        const tf = getComputedStyle(sheet).transform;
+        if (!tf || tf === 'none') return 0;
+        if (typeof DOMMatrixReadOnly === 'function') {
+          try {
+            return new DOMMatrixReadOnly(tf).m42;
+          } catch (_) {}
+        }
+        const m3d = tf.match(/matrix3d\(([^)]+)\)/);
+        if (m3d) {
+          const parts = m3d[1].split(',');
+          return parseFloat(parts[13]) || 0;
+        }
+        const m2d = tf.match(/matrix\(([^)]+)\)/);
+        if (m2d) {
+          const parts = m2d[1].split(',');
+          return parseFloat(parts[5]) || 0;
+        }
+        return 0;
+      }
+
+      /* Single source of truth: drives sheet, backdrop, and background player */
+      function render(y) {
+        sheetY = y;
+        const { closedY } = getMetrics();
+        const progress = clamp(y / Math.max(closedY, 1), -0.15, 1);
+        const vis = clamp(1 - progress, 0, 1);
+
+        sheet.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0)';
+        backdrop.style.opacity = (vis * 0.74).toFixed(4);
+
+        const pScale = reducedMotionMQ.matches ? 1 : (0.93 + 0.07 * clamp(progress, -0.08, 1));
+        const pShift = reducedMotionMQ.matches ? 0 : (vis * 6);
+        player.style.transform =
+          'translate3d(0, ' + pShift.toFixed(2) + 'px, 0) scale(' + pScale.toFixed(4) + ')';
+      }
+
+      function syncSheetInteractivity(openState, settledClosed) {
+        openBtn.setAttribute('aria-expanded', openState ? 'true' : 'false');
+        sheet.setAttribute('aria-hidden', openState ? 'false' : 'true');
+
+        if (settledClosed) {
+          sheet.style.pointerEvents = 'none';
+          backdrop.style.pointerEvents = 'none';
+          if ('inert' in sheet) sheet.inert = true;
+        } else {
+          sheet.style.pointerEvents = 'auto';
+          backdrop.style.pointerEvents = openState ? 'auto' : 'none';
+          if ('inert' in sheet) sheet.inert = false;
+        }
+      }
+
+      function stopAnimation() {
+        if (animRaf) {
+          cancelAnimationFrame(animRaf);
+          animRaf = 0;
+        }
+        animActive = false;
+      }
+
+      /* Analytical damped harmonic oscillator spring seeded with release velocity */
+      function animateTo(target, opts) {
+        stopAnimation();
+        const velocitySeed = clamp(opts.velocity || 0, -MAX_VELOCITY, MAX_VELOCITY);
+        const targetOpen = target <= 0.5;
+        isOpen = targetOpen;
+        syncSheetInteractivity(targetOpen, false);
+
+        if (!targetOpen && sheet.contains(document.activeElement)) {
+          openBtn.focus({ preventScroll: true });
+        }
+
+        const startPos = sheetY;
+        const dist = startPos - target;
+
+        if (Math.abs(dist) < 0.4 && Math.abs(velocitySeed) < 10) {
+          currentVelocity = 0;
+          render(target);
+          if (!targetOpen) syncSheetInteractivity(false, true);
+          return;
+        }
+
+        /* Reduced motion: short ease-out position/opacity settle, no bounce or fling */
+        if (reducedMotionMQ.matches) {
+          const ms = 150;
+          const startTime = performance.now();
+          animActive = true;
+          currentVelocity = 0;
+
+          function stepReduced(now) {
+            const p = clamp((now - startTime) / ms, 0, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            render(startPos + (target - startPos) * eased);
+            if (p < 1) {
+              animRaf = requestAnimationFrame(stepReduced);
+            } else {
+              animRaf = 0;
+              animActive = false;
+              render(target);
+              if (!targetOpen) syncSheetInteractivity(false, true);
+            }
+          }
+          animRaf = requestAnimationFrame(stepReduced);
+          return;
+        }
+
+        const duration = opts.duration || 0.42;
+        const bounce = clamp(opts.bounce || 0, 0, 0.5);
+        const zeta = 1 - bounce; // 0 bounce => critically damped (zeta = 1)
+        const omega = (2 * Math.PI) / duration;
+        const startTime = performance.now();
+        animActive = true;
+
+        function stepSpring(now) {
+          const t = Math.max(0, (now - startTime) / 1000);
+          let x, v;
+
+          if (zeta >= 0.999) {
+            // Critically damped (exact)
+            const env = Math.exp(-omega * t);
+            const B = velocitySeed + omega * dist;
+            x = env * (dist + B * t);
+            v = env * (B - omega * (dist + B * t));
+          } else {
+            // Underdamped (exact)
+            const omegaD = omega * Math.sqrt(1 - zeta * zeta);
+            const env = Math.exp(-zeta * omega * t);
+            const B = (velocitySeed + zeta * omega * dist) / omegaD;
+            const c = Math.cos(omegaD * t);
+            const s = Math.sin(omegaD * t);
+            x = env * (dist * c + B * s);
+            v = env * (
+              (-zeta * omega * dist + omegaD * B) * c +
+              (-zeta * omega * B - omegaD * dist) * s
+            );
+          }
+
+          currentVelocity = v;
+          render(target + x);
+
+          if (Math.abs(x) < 0.35 && Math.abs(v) < 8) {
+            animRaf = 0;
+            animActive = false;
+            currentVelocity = 0;
+            render(target);
+            if (!targetOpen) syncSheetInteractivity(false, true);
+          } else {
+            animRaf = requestAnimationFrame(stepSpring);
+          }
+        }
+
+        animRaf = requestAnimationFrame(stepSpring);
+      }
+
+      function openSheet() {
+        if (dragging) return;
+        const vel = animActive ? currentVelocity : 0;
+        // Zero bounce when opened by a button press
+        animateTo(0, { duration: 0.4, bounce: 0, velocity: vel });
+      }
+
+      function closeSheet() {
+        if (dragging) return;
+        const { closedY } = getMetrics();
+        const vel = animActive ? currentVelocity : 0;
+        // Zero bounce when closed by button, backdrop, or Escape
+        animateTo(closedY, { duration: 0.38, bounce: 0, velocity: vel });
+      }
+
+      /* Begin direct 1:1 tracking from the sheet's actual rendered position */
+      function beginDrag(pointerId, clientY, captureEl) {
+        const liveY = readComputedY();
+        stopAnimation();
+        currentVelocity = 0;
+        render(liveY);
+
+        dragging = true;
+        dragPointerId = pointerId;
+        startPointerY = clientY;
+        startRawY = invertRubberBand(liveY);
+        lastMove = { t: performance.now(), y: liveY, velocity: 0 };
+
+        sheet.setAttribute('data-swiping', '');
+        backdrop.style.pointerEvents = 'auto';
+        sheet.style.pointerEvents = 'auto';
+        if ('inert' in sheet) sheet.inert = false;
+
+        try {
+          captureEl.setPointerCapture(pointerId);
+        } catch (_) {}
+      }
+
+      function moveDrag(clientY) {
+        const now = performance.now();
+        const rawY = startRawY + (clientY - startPointerY);
+        const nextY = rubberBand(rawY);
+        const dy = nextY - lastMove.y;
+
+        if (dy !== 0) {
+          const dt = Math.max(now - lastMove.t, 8);
+          lastMove = {
+            t: now,
+            y: nextY,
+            velocity: (dy / dt) * 1000
+          };
+        }
+
+        render(nextY);
+      }
+
+      function finishDrag(cancelled) {
+        if (!dragging) return;
+        dragging = false;
+        dragPointerId = null;
+        sheet.removeAttribute('data-swiping');
+
+        const { height, closedY } = getMetrics();
+        const rested = performance.now() - lastMove.t > REST_TIMEOUT_MS;
+        const velocity = cancelled || rested ? 0 : lastMove.velocity;
+        const threshold = height * DISMISS_RATIO;
+        const flickedBack = velocity < FLICK_CANCEL_VEL;
+        const distanceDismiss = sheetY > threshold;
+        const velocityDismiss = velocity > FLICK_DISMISS_VEL && sheetY > 0;
+
+        if (!cancelled && !flickedBack && (distanceDismiss || velocityDismiss)) {
+          // Leave the viewport smoothly with release velocity, no bounce back into view
+          animateTo(closedY, { duration: 0.36, bounce: 0, velocity: velocity });
+        } else {
+          // Snap back quickly with subtle bounce on drag release (none on cancel/reduced motion)
+          animateTo(0, {
+            duration: 0.36,
+            bounce: cancelled ? 0 : 0.2,
+            velocity: velocity
+          });
+        }
+      }
+
+      /* Attach direct drag handlers to header, now-playing strip, and queue label */
+      function attachDragSurface(el) {
+        el.addEventListener('pointerdown', function (e) {
+          if (!e.isPrimary) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.target.closest('button, a, input, [data-swipe-ignore]')) return;
+          beginDrag(e.pointerId, e.clientY, sheet);
+        });
+      }
+
+      attachDragSurface(dragZone);
+      attachDragSurface(nowStrip);
+      attachDragSurface(queueLabel);
+
+      /* Also allow catching the sheet anywhere on its surface while mid-animation */
+      sheet.addEventListener('pointerdown', function (e) {
+        if (!animActive || dragging || !e.isPrimary) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button, a, input, [data-swipe-ignore]')) return;
+        beginDrag(e.pointerId, e.clientY, sheet);
+      });
+
+      /* Smart handoff from queue list when scrolled to top and dragging downward */
+      queueEl.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (animActive) return;
+        if (queueEl.scrollTop <= 0) {
+          pendingQueueDrag = true;
+          pendingPointerId = e.pointerId;
+          pendingStartX = e.clientX;
+          pendingStartY = e.clientY;
+        }
+      });
+
+      queueEl.addEventListener('pointermove', function (e) {
+        if (!pendingQueueDrag || e.pointerId !== pendingPointerId || dragging) return;
+        const dx = e.clientX - pendingStartX;
+        const dy = e.clientY - pendingStartY;
+
+        if (queueEl.scrollTop > 0 || (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) || dy < -4) {
+          pendingQueueDrag = false;
+          pendingPointerId = null;
+          return;
+        }
+
+        if (dy > 5 && Math.abs(dy) > Math.abs(dx)) {
+          pendingQueueDrag = false;
+          pendingPointerId = null;
+          beginDrag(e.pointerId, e.clientY, sheet);
+        }
+      });
+
+      /* Prevent native scroll-chaining when pulling down at top of queue on touch */
+      let touchStartY = 0;
+      queueEl.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) {
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      queueEl.addEventListener('touchmove', function (e) {
+        if (e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (dragging || (queueEl.scrollTop <= 0 && dy > 0)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      function clearPendingQueueDrag(e) {
+        if (pendingQueueDrag && (!e || e.pointerId === pendingPointerId)) {
+          pendingQueueDrag = false;
+          pendingPointerId = null;
+        }
+      }
+
+      /* Global sheet drag listeners */
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging || e.pointerId !== dragPointerId) return;
+        moveDrag(e.clientY);
+      });
+
+      window.addEventListener('pointerup', function (e) {
+        clearPendingQueueDrag(e);
+        if (!dragging || e.pointerId !== dragPointerId) return;
+        finishDrag(false);
+      });
+
+      window.addEventListener('pointercancel', function (e) {
+        clearPendingQueueDrag(e);
+        if (!dragging || e.pointerId !== dragPointerId) return;
+        finishDrag(true);
+      });
+
+      /* Open / close triggers */
+      openBtn.addEventListener('click', openSheet);
+      collapsePlayerBtn.addEventListener('click', openSheet);
+      closeBtn.addEventListener('click', closeSheet);
+      backdrop.addEventListener('click', closeSheet);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen) {
+          closeSheet();
+        }
+      });
+
+      /* Keep closed position past viewport bottom on resize / orientation change */
+      window.addEventListener('resize', function () {
+        if (dragging || animActive) return;
+        if (isOpen) {
+          render(0);
+        } else {
+          render(getMetrics().closedY);
+        }
+      });
+
+      /* Initial setup: track loaded & sheet starts open */
+      selectTrack(0, false);
+      elapsed = 68;
+      isPlaying = true;
+      updatePlayUI();
+      updateProgressUI();
+      syncSheetInteractivity(true, false);
+      render(0);
+    })();
+  </script>
+</body>
+</html>

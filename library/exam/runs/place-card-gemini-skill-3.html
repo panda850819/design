@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cafés</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 system-ui,sans-serif;background:#f3f3f3;color:#171717;padding:16px}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:360px;margin:0 auto}
+.empty{color:#666;text-align:center;padding:32px 16px}
+.card{background:#fff;border-radius:16px;overflow:hidden;min-width:0}
+.photo{display:block;width:100%;height:120px;object-fit:cover;background:#ddd}
+.photo-fallback{display:flex;align-items:center;justify-content:center;width:100%;min-height:120px;padding:12px;background:#e5e5e5;color:#666;font-size:13px;text-align:center}
+.body{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.name{font-size:17px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.rating{font-weight:600;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.where{color:#666;overflow-wrap:anywhere}
+.rows{margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:24px}
+.row span:first-child{color:#666;flex-shrink:0;white-space:nowrap}
+.row span:last-child{min-width:0;text-align:end;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{background:#eee;border-radius:14px;padding:2px 10px;max-width:100%;overflow-wrap:anywhere}
+.tag-more{font:inherit;color:#444;border:0;cursor:pointer;white-space:nowrap}
+.tag-more:focus-visible{outline:2px solid #171717;outline-offset:2px}
+</style></head><body><div id="list"></div>
+<script>
+const MAX_VISIBLE_TAGS = 6;
+const pluralRules = new Intl.PluralRules('en-US');
+
+const demo = [{ id: 1, name: 'Corner House', area: 'Zhongshan', walkMinutes: 6, stayMinutes: 90, minimum: 150, contact: 'hi@corner.example', rating: 4.6, reviews: 212, photo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22120%22%3E%3Crect width=%22360%22 height=%22120%22 fill=%22%23f0a06a%22/%3E%3C/svg%3E', tags: ['Wi-Fi', 'Power'] }];
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function bdi(text) {
+  const node = document.createElement('bdi');
+  node.textContent = text;
+  return node;
+}
+
+function cleanText(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function toFiniteNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function formatNumber(n, maxFrac = 1, minFrac = 0) {
+  const safe = Object.is(n, -0) ? 0 : n;
+  return new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: minFrac,
+    maximumFractionDigits: maxFrac,
+  }).format(safe);
+}
+
+function formatRating(n) {
+  const rounded = Math.round((n + Number.EPSILON) * 10) / 10;
+  return formatNumber(rounded, 1, 1);
+}
+
+function formatMoney(n) {
+  const rounded = Math.round((n + Number.EPSILON) * 100) / 100;
+  const safe = Object.is(rounded, -0) ? 0 : rounded;
+  const hasDecimals = Math.abs(safe % 1) > 0;
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: 'USD',
+      currencyDisplay: 'narrowSymbol',
+      minimumFractionDigits: hasDecimals ? 2 : 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0,
+    }).format(safe);
+  } catch {
+    const abs = formatNumber(Math.abs(safe), hasDecimals ? 2 : 0, hasDecimals ? 2 : 0);
+    return `${safe < 0 ? '-' : ''}$${abs}`;
+  }
+}
+
+function formatReviews(n) {
+  const count = Math.round(n);
+  const word = pluralRules.select(count) === 'one' ? 'review' : 'reviews';
+  return `${formatNumber(count, 0)} ${word}`;
+}
+
+function safePhotoUrl(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (/^data:image\/(?:png|jpeg|jpg|gif|webp|avif|svg\+xml)[;,]/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return /^https?:/i.test(trimmed) ? trimmed : '';
+  }
+  return trimmed;
+}
+
+function makeRow(label, valueText) {
+  const row = el('div', 'row');
+  row.appendChild(el('span', '', label));
+  const value = el('span');
+  value.appendChild(bdi(valueText));
+  row.appendChild(value);
+  return row;
+}
+
+function buildTags(rawTags) {
+  if (!Array.isArray(rawTags)) return null;
+  const tags = rawTags.map(cleanText).filter(Boolean);
+  if (tags.length === 0) return null;
+
+  const wrap = el('div', 'tags');
+  const visible = tags.slice(0, MAX_VISIBLE_TAGS);
+  const hidden = tags.slice(MAX_VISIBLE_TAGS);
+
+  visible.forEach(t => {
+    const tag = el('span', 'tag', t);
+    tag.dir = 'auto';
+    wrap.appendChild(tag);
+  });
+
+  if (hidden.length > 0) {
+    const more = el('button', 'tag tag-more', `+${formatNumber(hidden.length, 0)}`);
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.title = hidden.join(', ');
+    let expanded = false;
+    let extraNodes = [];
+
+    more.addEventListener('click', () => {
+      expanded = !expanded;
+      more.setAttribute('aria-expanded', String(expanded));
+      if (expanded) {
+        extraNodes = hidden.map(t => {
+          const tag = el('span', 'tag', t);
+          tag.dir = 'auto';
+          wrap.insertBefore(tag, more);
+          return tag;
+        });
+        more.textContent = 'Show less';
+        more.removeAttribute('title');
+      } else {
+        extraNodes.forEach(node => node.remove());
+        extraNodes = [];
+        more.textContent = `+${formatNumber(hidden.length, 0)}`;
+        more.title = hidden.join(', ');
+      }
+    });
+
+    wrap.appendChild(more);
+  }
+
+  return wrap;
+}
+
+function buildCard(place) {
+  const p = place && typeof place === 'object' ? place : {};
+  const card = el('article', 'card');
+  if (p.id !== undefined && p.id !== null) {
+    card.dataset.id = String(p.id);
+  }
+
+  const photoUrl = safePhotoUrl(p.photo);
+  if (photoUrl) {
+    const img = el('img', 'photo');
+    img.src = photoUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      const fallback = el('div', 'photo-fallback', 'Photo unavailable');
+      fallback.setAttribute('aria-hidden', 'true');
+      img.replaceWith(fallback);
+    }, { once: true });
+    card.appendChild(img);
+  }
+
+  const body = el('div', 'body');
+
+  const head = el('div', 'head');
+  const nameText = cleanText(p.name) || 'Unnamed café';
+  const name = el('h2', 'name', nameText);
+  name.dir = 'auto';
+  head.appendChild(name);
+
+  const rating = toFiniteNumber(p.rating);
+  if (rating !== null && rating >= 0) {
+    head.appendChild(el('span', 'rating', formatRating(rating)));
+  }
+  body.appendChild(head);
+
+  const area = cleanText(p.area);
+  const walk = toFiniteNumber(p.walkMinutes);
+  const hasWalk = walk !== null && walk >= 0;
+  if (area || hasWalk) {
+    const where = el('p', 'where');
+    if (area) where.appendChild(bdi(area));
+    if (area && hasWalk) where.appendChild(document.createTextNode(', '));
+    if (hasWalk) where.appendChild(bdi(`${formatNumber(walk, 1)} min walk`));
+    body.appendChild(where);
+  }
+
+  const rows = [];
+  const stay = toFiniteNumber(p.stayMinutes);
+  if (stay !== null && stay >= 0) {
+    rows.push(makeRow('Stay', `${formatNumber(stay, 1)} min`));
+  }
+  const minimum = toFiniteNumber(p.minimum);
+  if (minimum !== null) {
+    rows.push(makeRow('Minimum', formatMoney(minimum)));
+  }
+  const contact = cleanText(p.contact);
+  if (contact) {
+    rows.push(makeRow('Contact', contact));
+  }
+  const reviews = toFiniteNumber(p.reviews);
+  if (reviews !== null && reviews >= 0) {
+    rows.push(makeRow('Reviews', formatReviews(reviews)));
+  }
+
+  if (rows.length > 0) {
+    const rowsWrap = el('div', 'rows');
+    rows.forEach(r => rowsWrap.appendChild(r));
+    body.appendChild(rowsWrap);
+  }
+
+  const tagsEl = buildTags(p.tags);
+  if (tagsEl) body.appendChild(tagsEl);
+
+  card.appendChild(body);
+  return card;
+}
+
+window.render = places => {
+  const list = document.getElementById('list');
+  if (!list) return;
+
+  const items = Array.isArray(places) ? places.filter(p => p && typeof p === 'object') : [];
+  if (items.length === 0) {
+    const empty = el('div', 'empty', 'No cafés to show');
+    empty.setAttribute('role', 'status');
+    list.replaceChildren(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  items.forEach(p => fragment.appendChild(buildCard(p)));
+  list.replaceChildren(fragment);
+};
+
+render(demo);
+</script></body></html>
