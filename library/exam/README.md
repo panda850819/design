@@ -14,7 +14,7 @@ Each skill gets one brief. A model answers it three times on its own and three t
 What the lower scores had in common:
 
 - **Drawer, caught while closing.** The four runs that lost only this point switch the sheet off (`inert` or `pointer-events: none`) as soon as it starts to close. A finger goes through it to the page below.
-- **Drawer, Opus with the skill, 2 of 8.** The sheet listens for `lostpointercapture` to cancel a drag. Taking the pointer over from the handle fires that same event, so every drag that starts on the handle cancels itself.
+- **Drawer, Opus with the skill, 2 of 8.** The sheet listens for `lostpointercapture` to cancel a drag. Taking the pointer over from the handle fires that same event, so every touch drag that starts on the handle cancels itself. Dragging with a mouse still works.
 - **Place card, Gemini on its own.** All three show nothing for an empty list. One also leaves a missing name blank, and one prints 12840 without a separator.
 
 ## What this does not show
@@ -23,6 +23,7 @@ What the lower scores had in common:
 - Several checks follow advice that is in the skills, so this measures whether a model follows that advice, not taste.
 - The place card brief is too easy for Opus, so it says nothing about the skill there.
 - Opus wrote files in an empty folder. Gemini's command line tool could not use files without broader permissions, so its files went into the prompt and it replied with the page.
+- Touch is simulated in one desktop browser. No real phone, Safari or Firefox was used.
 - Neither model could open a browser or see the checks.
 
 ## Run it again
