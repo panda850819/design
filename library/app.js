@@ -38,4 +38,4 @@ function route() {
   document.body.className = view === 'gallery' ? 'home' : ''; document.querySelectorAll('.bar0 nav a').forEach(a => a.dataset.v === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   views[view](id); scrollTo(0, 0);
 }
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route); addEventListener('DOMContentLoaded', route);

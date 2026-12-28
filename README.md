@@ -58,6 +58,8 @@ Each example has before and after screenshots and lists what the verify step cau
 
 [`library/`](library/index.html) is a page of eight small interface details you can touch. Each one has a before and an after, how it works, when to use it, and the skill behind it. Two of them also carry a [test](library/exam/README.md): models built the same thing with and without the skill, and a program tried to break every answer.
 
+The Tune page keeps the content the same and lets you drag one value at a time: what to take away, size, distance, tap area, line height and contrast.
+
 ```sh
 python3 -m http.server 8790 --bind 127.0.0.1 -d library
 ```
