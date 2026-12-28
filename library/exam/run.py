@@ -9,13 +9,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
 RUNS = HERE / 'runs'
-SKILL = {'drawer': 'gestures', 'place-card': 'break-ui'}
+SKILL = {'drawer': 'skills/gestures', 'place-card': 'skills/break-ui', 'poster': 'lists/poster'}
+CLAUDE = {'opus': 'claude-opus-5-6', 'haiku': 'claude-haiku-5-5'}
 PREFIX = 'Read every file in the folder ./skill first and follow that guidance. It was written for your kind of task.\n\n'
 
 
 def command(model, prompt):
-    if model == 'opus':
-        return ['claude', '-p', prompt, '--model', 'claude-opus-5-6', '--safe-mode', '--restricted', '--strict-mcp-config',
+    if model in CLAUDE:
+        return ['claude', '-p', prompt, '--model', CLAUDE[model], '--safe-mode', '--restricted', '--strict-mcp-config',
                 '--tools', 'Read,Write,Edit,Glob', '--permission-mode', 'acceptEdits', '--no-session-persistence', '--output-format', 'json']
     return ['agy', '-p', prompt, '--model', 'gemini-helium-high', '--sandbox', '--mode', 'accept-edits',
             '--disable-slash-commands', '--new-project', '--output-format', 'json']
@@ -30,7 +31,7 @@ def run(name):
     if brief == 'place-card':
         shutil.copy(HERE / 'control' / 'place-card.html', work / 'index.html')
     if arm == 'skill':
-        shutil.copytree(HERE / 'skills' / SKILL[brief], work / 'skill')
+        shutil.copytree(HERE / SKILL[brief], work / 'skill')
         prompt = PREFIX + prompt
     if model == 'gemini':  # its headless mode cannot open files, so the files travel in the prompt
         files = [work / 'index.html'] * (brief == 'place-card') + sorted((work / 'skill').rglob('*.md'), reverse=True)

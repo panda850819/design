@@ -60,6 +60,8 @@ Each example has before and after screenshots and lists what the verify step cau
 
 The Tune page keeps the content the same and lets you drag one value at a time: what to take away, size, distance, tap area, line height and contrast.
 
+The Posters page shows six pairs made by the same model, one of them with a list of things to leave out. Pick the better one, then see which it was.
+
 ```sh
 python3 -m http.server 8790 --bind 127.0.0.1 -d library
 ```

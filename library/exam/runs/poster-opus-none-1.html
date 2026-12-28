@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=900">
+<title>Night Ferry Radio</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b2740; }
+  body { width: 900px; height: 1200px; overflow: hidden; }
+  svg { display: block; }
+  text {
+    font-family: "Avenir Next", Avenir, "Nunito Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+  }
+  .lettering {
+    fill: none;
+    stroke: #fff1d6;
+    stroke-width: 24;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+</head>
+<body>
+<svg width="900" height="1200" viewBox="0 0 900 1200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="wave" width="60" height="400" patternUnits="userSpaceOnUse">
+      <path d="M0 12Q15 -4 30 12T60 12V400H0Z" fill="#2f9089"/>
+    </pattern>
+    <pattern id="wave2" width="60" height="400" patternUnits="userSpaceOnUse">
+      <path d="M0 12Q15 -4 30 12T60 12V400H0Z" fill="#0b2740"/>
+    </pattern>
+    <clipPath id="capsule"><rect x="372" y="82" width="116" height="196" rx="58"/></clipPath>
+  </defs>
+
+  <!-- Sky: the broadcast spreading out from the microphone -->
+  <rect width="900" height="1200" fill="#0b2740"/>
+  <circle cx="430" cy="180" r="570" fill="#103c50"/>
+  <circle cx="430" cy="180" r="450" fill="#14505f"/>
+  <circle cx="430" cy="180" r="350" fill="#1c6a74"/>
+  <circle cx="430" cy="180" r="265" fill="#2f9089"/>
+  <circle cx="430" cy="180" r="195" fill="#6cc3a0"/>
+  <circle cx="430" cy="180" r="135" fill="#ffd45e"/>
+
+  <!-- Funnel: a microphone -->
+  <g fill="none" stroke="#0b2740" stroke-width="12" stroke-linecap="round">
+    <path d="M340 180V220A90 90 0 0 0 520 220V180"/>
+    <path d="M430 310V360" stroke-width="26" stroke-linecap="butt"/>
+  </g>
+  <rect x="360" y="70" width="140" height="220" rx="70" fill="#0b2740"/>
+  <g clip-path="url(#capsule)">
+    <path d="M360 98H500M360 116H500M360 134H500M360 152H500" stroke="#fff1d6" stroke-width="8"/>
+    <rect x="360" y="168" width="140" height="26" fill="#d63a20"/>
+    <path d="M385 206V290M403 206V290M421 206V290M439 206V290M457 206V290M475 206V290" stroke="#fff1d6" stroke-width="8"/>
+  </g>
+  <circle cx="340" cy="180" r="14" fill="#0b2740"/>
+  <circle cx="520" cy="180" r="14" fill="#0b2740"/>
+
+  <!-- Upper decks -->
+  <path d="M572 300H704L722 354H572Z" fill="#fff1d6"/>
+  <path d="M590 314H696L703 336H590Z" fill="#0b2740"/>
+  <path d="M560 297H712" stroke="#d63a20" stroke-width="8"/>
+  <rect x="100" y="350" width="640" height="64" fill="#fff1d6"/>
+  <path d="M-10 412H772L800 486H-10Z" fill="#fff1d6"/>
+  <path d="M88 350H752M-10 412H784" stroke="#0b2740" stroke-width="5"/>
+  <path d="M130 382H716" stroke="#0b2740" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 41.8"/>
+  <path d="M26 446H752" stroke="#0b2740" stroke-width="30" stroke-dasharray="38 18"/>
+  <!-- Stern rail -->
+  <path d="M-10 376H98M-10 393H98M14 376V412M42 376V412M70 376V412" stroke="#fff1d6" stroke-width="4"/>
+
+  <!-- Hull -->
+  <path d="M-10 480H700Q806 480 892 452L800 960H-10Z" fill="#d63a20"/>
+  <path d="M-10 480H700Q806 480 892 452L889 468Q806 494 700 494H-10Z" fill="#0b2740"/>
+
+  <!-- Ship's name -->
+  <g role="img" aria-label="Night Ferry Radio">
+    <g class="lettering" transform="translate(58.5 664) scale(.86)">
+      <path d="M0 0V-160L64 0V-160"/>
+      <path d="M106 0V-104M106 -152h.01"/>
+      <path d="M204 -76a28 28 0 0 0 -56 0V-28a28 28 0 0 0 56 0M204 -104V16a28 28 0 0 1 -28 28H152"/>
+      <path d="M246 -160V0M246 -76a28 28 0 0 1 56 0V0"/>
+      <path d="M360 -146V-26a26 26 0 0 0 26 26h4M342 -104H390"/>
+      <path d="M460 0V-160H512M460 -84H504"/>
+      <path d="M544 -54H600V-76a28 28 0 0 0 -56 0V-28a28 28 0 0 0 28 28H594"/>
+      <path d="M642 -104V0M642 -72a32 32 0 0 1 32 -32h2"/>
+      <path d="M714 -104V0M714 -72a32 32 0 0 1 32 -32h2"/>
+      <path d="M784 -104V-28a28 28 0 0 0 56 0M840 -104V16a28 28 0 0 1 -28 28H788"/>
+    </g>
+    <g class="lettering" transform="translate(58.5 872) scale(.86)">
+      <path d="M0 0V-160H26a38 38 0 0 1 0 76H0M24 -84L60 0"/>
+      <path d="M158 -76a28 28 0 0 0 -56 0V-28a28 28 0 0 0 56 0M158 -104V0"/>
+      <path d="M256 -76a28 28 0 0 0 -56 0V-28a28 28 0 0 0 56 0M256 -160V0"/>
+      <path d="M298 0V-104M298 -152h.01"/>
+      <rect x="340" y="-104" width="56" height="104" rx="28"/>
+    </g>
+  </g>
+
+  <text font-size="37" fill="#fff1d6"><tspan x="452" y="786">A live radio show </tspan><tspan x="452" y="834">on the last boat </tspan><tspan x="452" y="882">of the year</tspan></text>
+
+  <!-- Water -->
+  <g transform="translate(-20 912)"><rect width="960" height="300" fill="url(#wave)"/></g>
+  <g transform="translate(-50 928)"><rect width="980" height="300" fill="url(#wave2)"/></g>
+  <g fill="none" stroke-width="7" stroke-linecap="round">
+    <path d="M48 962H232M268 962H356M560 962H716M96 982H176M212 982H330M610 982H668" stroke="#d63a20"/>
+    <path d="M392 962H524M366 982H476M512 982H574" stroke="#ffd45e"/>
+    <path d="M752 962H852M704 982H790" stroke="#2f9089"/>
+  </g>
+
+  <!-- Details -->
+  <text x="46" y="1067" font-size="58" fill="#ffd45e">30 December</text>
+  <text x="46" y="1140" font-size="58" fill="#fff1d6">18:40 from Pier 3</text>
+  <text x="852" y="1067" font-size="29" fill="#ffd45e" text-anchor="end">Tickets 450</text>
+  <text x="852" y="1140" font-size="29" fill="#fff1d6" text-anchor="end">nightferry.example</text>
+</svg>
+</body>
+</html>

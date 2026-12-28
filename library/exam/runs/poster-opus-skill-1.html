@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=900">
+<title>Night Ferry Radio</title>
+<style>
+  :root { --night: #12292c; --text: #e4e8dc; --lamp: #f4c22b; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 900px; height: 1200px; overflow: hidden; background: var(--night); }
+  body {
+    position: relative;
+    color: var(--text);
+    font-family: Futura, "Avenir Next", Jost, "Century Gothic", "URW Gothic", "Trebuchet MS", sans-serif;
+    font-weight: 500;
+  }
+  .art { position: absolute; left: 0; top: 0; display: block; }
+  p { white-space: nowrap; }
+  .about { position: absolute; left: 64px; top: 758px; font-size: 28px; line-height: 37px; }
+  .facts { position: absolute; left: 64px; bottom: 60px; }
+  .when { font-size: 46px; line-height: 56px; letter-spacing: -0.01em; }
+  .how { margin-top: 40px; font-size: 28px; line-height: 37px; }
+</style>
+</head>
+<body>
+
+<h1 aria-label="Night Ferry Radio">
+<svg class="art" width="900" height="1200" viewBox="0 0 900 1200" aria-hidden="true">
+  <defs>
+    <!-- Lettering drawn for this poster: baseline at 0, x-height 124, ascender 184 -->
+    <g id="i"><path d="M0-124H30V0H0Z"/><circle cx="15" cy="-166" r="18"/></g>
+    <circle id="o" cx="62" cy="-62" r="47" fill="none" stroke="#e4e8dc" stroke-width="30"/>
+    <g id="r">
+      <path d="M0-124H30V0H0Z"/>
+      <path d="M15-68A41 41 0 0 1 76.5-103.5" fill="none" stroke="#e4e8dc" stroke-width="30"/>
+    </g>
+  </defs>
+
+  <g fill="#e4e8dc">
+    <!-- Night -->
+    <g transform="translate(64 263) scale(1.08)">
+      <path d="M0 0V-184H32L106-58V-184H136V0H104L30-126V0Z"/>
+      <use href="#i" x="160"/>
+      <g transform="translate(208 0)">
+        <use href="#o"/>
+        <path d="M109-124V-4A47 47 0 0 1 21.3 19.5" fill="none" stroke="#e4e8dc" stroke-width="30"/>
+      </g>
+      <g transform="translate(356 0)">
+        <path d="M0-184H30V0H0Z"/>
+        <path d="M15-68A41 41 0 0 1 97-68V0" fill="none" stroke="#e4e8dc" stroke-width="30"/>
+      </g>
+      <path transform="translate(480 0)" d="M23-164H53V-124H76V-96H53V0H23V-96H0V-124H23Z"/>
+    </g>
+
+    <!-- Ferry -->
+    <g transform="translate(64 475) scale(1.08)">
+      <path d="M0-184H100V-154H30V-108H86V-78H30V0H0Z"/>
+      <g transform="translate(106 0)">
+        <path d="M109-62A47 47 0 1 0 90.9-25" fill="none" stroke="#e4e8dc" stroke-width="30"/>
+        <path d="M15-74H122.8V-50H15Z"/>
+      </g>
+      <use href="#r" x="250"/>
+      <use href="#r" x="350"/>
+      <g transform="translate(436 0)">
+        <path d="M0-124H33L79 0H46Z"/>
+        <path d="M91-124H124L60 52H27Z"/>
+      </g>
+    </g>
+
+    <!-- Radio -->
+    <g transform="translate(64 687) scale(1.08)">
+      <path d="M0-184H30V0H0Z"/>
+      <path d="M15-169H62A38 38 0 0 1 62-93H15" fill="none" stroke="#e4e8dc" stroke-width="30"/>
+      <path d="M42-84H78L122 0H86Z"/>
+      <use href="#o" x="132"/>
+      <path d="M226-124H256V0H226Z"/>
+      <use href="#o" x="274"/>
+      <path d="M368-184H398V0H368Z"/>
+      <use href="#i" x="422"/>
+      <use href="#o" x="470"/>
+    </g>
+  </g>
+
+  <!-- The ferry, the only light on the water -->
+  <g fill="#f4c22b">
+    <path d="M520 846H836L828 890H556Z"/>
+    <path d="M580 814H820V847H580Z"/>
+    <path d="M600 786H784V815H600Z"/>
+    <path d="M620 762H670V787H612Z"/>
+    <path d="M732 758H764V787H728Z"/>
+    <path d="M686 732H690V787H686Z"/>
+  </g>
+  <g fill="none" stroke="#12292c">
+    <path d="M594 829H804" stroke-width="12" stroke-dasharray="16 8"/>
+    <path d="M614 800H776" stroke-width="10" stroke-dasharray="16 8"/>
+    <path d="M624 772H662" stroke-width="7"/>
+  </g>
+
+  <!-- Its reflection, which is also the sound of the show -->
+  <path fill="none" stroke="#f4c22b" stroke-width="6" d="
+    M550 908h276 M574 923h228 M563 938h250 M613 953h150 M590 968h196
+    M640 983h96  M618 998h140 M658 1013h60 M633 1028h110 M598 1043h180
+    M570 1058h236 M606 1073h164 M584 1088h208 M643 1103h90 M662 1118h52
+    M628 1133h120 M650 1148h76 M673 1163h30 M659 1178h58 M677 1193h22"/>
+</svg>
+</h1>
+
+<p class="about">A live radio show on<br> the last boat of the year</p>
+
+<div class="facts">
+  <div class="when">
+    <p>30 December</p>
+    <p>18:40 from Pier 3</p>
+  </div>
+  <div class="how">
+    <p>Tickets 450</p>
+    <p>nightferry.example</p>
+  </div>
+</div>
+
+</body>
+</html>
