@@ -17,14 +17,30 @@ What the lower scores had in common:
 - **Drawer, Opus with the skill, 2 of 8.** The sheet listens for `lostpointercapture` to cancel a drag. Taking the pointer over from the handle fires that same event, so every touch drag that starts on the handle cancels itself. Dragging with a mouse still works.
 - **Place card, Gemini on its own.** All three show nothing for an empty list. One also leaves a missing name blank, and one prints 12840 without a separator.
 
+## Posters, picked blind, 28 December 2026
+
+One [brief](briefs/poster.md), two models, three runs each, with and without [a list of things to leave out](lists/poster/LIST.md). A program cannot judge how a poster looks, so the owner of this library picked the better one of each pair without knowing which side used the list. The sides were shuffled.
+
+| Model | Picked the one with the list | Picked the one without |
+|---|---|---|
+| Claude Opus 5.6 | 2 | 1 |
+| Claude Haiku 5.5 | 1 | 2 |
+
+- **A tie, so no sign that the list helps.** Six pairs and one person cannot show a small difference either way.
+- **Two pairs were not a fair fight.** Haiku cut off its own title in run 3 without the list, and let two lines overlap in run 1 with it. Without those two pairs it is still a tie, 2 to 2.
+- **The list made the posters look alike.** All three Haiku posters made with it have no picture at all.
+- Gemini was planned but its free quota ran out, so Haiku took its place before anyone had seen a Haiku poster.
+- `poster.mjs` saves the pictures and lists every text it finds. It reports three Opus titles as missing because they are drawn as shapes. They are visible.
+
 ## What this does not show
+
 
 - Three runs each is a small sample. One bad run moves a result a lot.
 - Several checks follow advice that is in the skills, so this measures whether a model follows that advice, not taste.
 - The place card brief is too easy for Opus, so it says nothing about the skill there.
 - Opus wrote files in an empty folder. Gemini's command line tool could not use files without broader permissions, so its files went into the prompt and it replied with the page.
 - Touch is simulated in one desktop browser. No real phone, Safari or Firefox was used.
-- Neither model could open a browser or see the checks.
+- No model could open a browser or see the checks.
 
 ## Run it again
 

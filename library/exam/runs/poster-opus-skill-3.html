@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Ferry Radio</title>
+<style>
+  :root { --night: #12302f; --text: #e9ece1; --lamp: #ffcb3d; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 900px; height: 1200px; overflow: hidden; background: var(--night); }
+  body {
+    position: relative;
+    color: var(--text);
+    font-family: Futura, "Futura PT", Jost, "Century Gothic", "URW Gothic", "Avenir Next", sans-serif;
+    font-weight: 500;
+  }
+  svg { position: absolute; inset: 0; display: block; }
+  h1 {
+    position: absolute; left: 50px; top: 34px;
+    font-size: 204px; line-height: 212px; font-weight: 500; letter-spacing: -0.03em;
+  }
+  h1 span { display: block; }
+  .details { position: absolute; left: 64px; bottom: 60px; white-space: nowrap; }
+  .about, .buy { font-size: 28px; line-height: 38px; }
+  .when { font-size: 46px; line-height: 56px; letter-spacing: -0.01em; margin: 66px 0; }
+</style>
+</head>
+<body>
+  <!-- The ferry's lights reflect in the water as a sound wave. -->
+  <svg width="900" height="1200" viewBox="0 0 900 1200" aria-hidden="true">
+    <g fill="#ffcb3d">
+      <path d="M552 724H852L824 770H570Z"/>
+      <path d="M572 694H800V720H572Z"/>
+      <path d="M590 666H774V690H590Z"/>
+      <path d="M714 642H760L768 662H714Z"/>
+      <path d="M622 626H656L664 662H630Z"/>
+      <path d="M734 584H738V642H734Z"/>
+    </g>
+    <g stroke="#12302f" stroke-width="10" stroke-dasharray="12 8">
+      <path d="M590 707H782"/>
+      <path d="M606 678H758"/>
+    </g>
+    <path transform="translate(698 788)" stroke="#ffcb3d" stroke-width="5" fill="none" d="
+      M-127 0h254 M-105 15h210 M-60 30h120 M-30 45h60 M-75 60h150 M-118 75h236 M-142 90h284
+      M-113 105h226 M-70 120h140 M-42 135h84 M-18 150h36 M-48 165h96 M-90 180h180 M-131 195h262
+      M-148 210h296 M-120 225h240 M-84 240h168 M-36 255h72 M-14 270h28 M-32 285h64 M-66 300h132
+      M-103 315h206 M-125 330h250 M-95 345h190 M-55 360h110 M-24 375h48 M-45 390h90 M-80 405h160"/>
+  </svg>
+
+  <h1><span>Night </span><span>Ferry </span><span>Radio</span></h1>
+
+  <div class="details">
+    <p class="about">A live radio show<br>on the last boat of the year</p>
+    <p class="when">30 December<br>18:40 from Pier 3</p>
+    <p class="buy">Tickets 450<br>nightferry.example</p>
+  </div>
+</body>
+</html>

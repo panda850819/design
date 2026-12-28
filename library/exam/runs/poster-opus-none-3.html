@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=900">
+<title>Night Ferry Radio</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #04151a; }
+  body { position: relative; width: 900px; height: 1200px; overflow: hidden; }
+  h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  svg { display: block; width: 900px; height: 1200px; }
+  text { font-family: "Avenir Next", Avenir, "Century Gothic", Montserrat, "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #f6efd6; }
+  .tag  { font-size: 31px; font-weight: 500; }
+  .date { font-size: 80px; font-weight: 700; letter-spacing: -2px; }
+  .time { font-size: 46px; font-weight: 700; letter-spacing: -.5px; fill: #ffcf66; }
+  .side { font-size: 27px; font-weight: 600; text-anchor: end; }
+</style>
+</head>
+<body>
+<h1>Night Ferry Radio</h1>
+<svg viewBox="0 0 900 1200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Lettering drawn as centre lines, baseline at y=0 -->
+    <g id="lettering">
+      <!-- Night -->
+      <path d="M0 0V-150L104 0V-150
+               M154 0V-92
+               M198 -46A46 46 0 1 1 290 -46A46 46 0 1 1 198 -46Z M290 -92V8A46 46 0 0 1 211.5 40.5
+               M340 0V-150 M340 -50A42 42 0 0 1 424 -50V0
+               M486 -132V-34A34 34 0 0 0 520 0H530 M460 -92H526"/>
+      <!-- Ferry -->
+      <path transform="translate(0 192)" d="M0 0V-150H86 M0 -78H68
+               M112 -46H204A46 46 0 1 0 182.4 -7
+               M250 0V-92 M250 -46A46 46 0 0 1 296 -92H300
+               M344 0V-92 M344 -46A46 46 0 0 1 390 -92H394
+               M440 -92L482 0 M524 -92L457.3 54"/>
+      <!-- Radio -->
+      <path transform="translate(0 384)" d="M0 0V-150H50A39 39 0 0 1 50 -72H0 M46 -72L90 0
+               M130 -46A46 46 0 1 1 222 -46A46 46 0 1 1 130 -46Z M222 -92V0
+               M266 -46A46 46 0 1 1 358 -46A46 46 0 1 1 266 -46Z M358 -150V0
+               M408 0V-92
+               M452 -46A46 46 0 1 1 544 -46A46 46 0 1 1 452 -46Z"/>
+    </g>
+  </defs>
+
+  <!-- Sky: the broadcast, spreading from the mast -->
+  <rect width="900" height="1200" fill="#061c20"/>
+  <circle cx="752" cy="590" r="800" fill="#082429"/>
+  <circle cx="752" cy="590" r="660" fill="#0a2e33"/>
+  <circle cx="752" cy="590" r="530" fill="#0c3a3e"/>
+  <circle cx="752" cy="590" r="410" fill="#0f4849"/>
+  <circle cx="752" cy="590" r="300" fill="#145955"/>
+  <circle cx="752" cy="590" r="200" fill="#1f7066"/>
+  <circle cx="752" cy="590" r="108" fill="#4f9b83"/>
+  <circle cx="752" cy="590" r="52" fill="#b9d9a0"/>
+
+  <!-- Water -->
+  <rect y="818" width="900" height="382" fill="#04151a"/>
+
+  <!-- Ferry -->
+  <g>
+    <g fill="none" stroke="#04151a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M732 674L752 594L772 674M738 650H766M744 626H760M738 650L772 674M766 650L732 674"/>
+    </g>
+    <circle cx="752" cy="590" r="14" fill="#f2553d"/>
+    <path d="M660 674L668 630H716V674Z" fill="#f2553d"/>
+    <path d="M665.8 642H716V653H663.8Z" fill="#f6efd6"/>
+    <path d="M356 672H800V709H338Z" fill="#04151a"/>
+    <path d="M316 708H846V748H300Z" fill="#04151a"/>
+    <path d="M364 690H788" stroke="#ffcf66" stroke-width="15" stroke-dasharray="40 8"/>
+    <path d="M326 728H824" stroke="#ffcf66" stroke-width="16" stroke-dasharray="18 12"/>
+    <path d="M222 746H868L856 818H276C258 798 240 770 222 746Z" fill="#f2553d"/>
+    <path d="M232.500 760H865.700L864.700 766H237Z" fill="#f6efd6"/>
+    <path d="M330 790H812" stroke="#04151a" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 48"/>
+  </g>
+
+  <!-- Reflections -->
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path stroke="#0f4849" d="M24 832H150M190 832H262M60 850H118M0 868H70M196 868H286M104 886H214"/>
+    <path stroke="#a63d32" d="M292 832H470M498 832H640M306 850H372M410 850H560M352 868H436M520 868H590"/>
+    <path stroke="#ffcf66" d="M392 850H392M480 868H500M600 850H622M330 868H330M430 886H452M560 886H560"/>
+    <path stroke="#4f9b83" d="M664 832H846M680 850H824M698 868H806M714 886H790"/>
+    <path stroke="#b9d9a0" d="M722 832H782M734 850H776M728 868H764M744 886H760"/>
+    <path stroke="#0f4849" d="M874 850H900M846 868H880M620 886H676M826 886H900"/>
+  </g>
+
+  <!-- Title -->
+  <g transform="translate(68 213) scale(1.02)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <use href="#lettering" stroke="#f6efd6" stroke-width="25"/>
+    <use href="#lettering" stroke="#0c3a3e" stroke-width="3"/>
+    <circle cx="154" cy="-138" r="17" fill="#f2553d"/>
+    <circle cx="408" cy="246" r="17" fill="#f2553d"/>
+  </g>
+
+  <!-- Details -->
+  <text class="tag" x="56" y="952">A live radio show on the last boat of the year</text>
+  <text class="date" x="52" y="1056">30 December</text>
+  <text class="time" x="54" y="1136">18:40 from Pier 3</text>
+  <text class="side" x="844" y="1056">Tickets 450</text>
+  <text class="side" x="844" y="1136">nightferry.example</text>
+</svg>
+</body>
+</html>

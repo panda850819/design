@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Ferry Radio</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 900px;
+    height: 1200px;
+    overflow: hidden;
+    background: #050b18;
+  }
+  .poster {
+    position: relative;
+    width: 900px;
+    height: 1200px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #040914 0%, #0a1930 42%, #12305a 60%, #0b2044 75%, #061329 100%);
+    color: #f4e9d2;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  svg.art {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 900px;
+    height: 1200px;
+  }
+  .title {
+    position: absolute;
+    left: 60px;
+    top: 100px;
+    width: 700px;
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 104px;
+    line-height: 0.95;
+    letter-spacing: -1px;
+    color: #fbf3df;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+  }
+  .sub {
+    position: absolute;
+    left: 60px;
+    top: 340px;
+    width: 600px;
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 40px;
+    line-height: 1.2;
+    color: #f2d7a0;
+  }
+  .rule {
+    position: absolute;
+    left: 60px;
+    top: 838px;
+    width: 780px;
+    height: 2px;
+    background: linear-gradient(90deg, #f2b35a 0%, rgba(242, 179, 90, 0) 100%);
+  }
+  .date {
+    position: absolute;
+    left: 56px;
+    top: 862px;
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 96px;
+    line-height: 1;
+    letter-spacing: -1px;
+    color: #fbf3df;
+  }
+  .time {
+    position: absolute;
+    left: 60px;
+    top: 990px;
+    margin: 0;
+    font-size: 44px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    color: #f4e9d2;
+  }
+  .tickets {
+    position: absolute;
+    left: 60px;
+    top: 1055px;
+    margin: 0;
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #f2b35a;
+  }
+  .url {
+    position: absolute;
+    left: 60px;
+    top: 1134px;
+    margin: 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #f4e9d2;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <svg class="art" viewBox="0 0 900 1200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff4d6" stop-opacity="0.55"/>
+        <stop offset="60%" stop-color="#f2b35a" stop-opacity="0.15"/>
+        <stop offset="100%" stop-color="#f2b35a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonDisc" cx="40%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fff8e6"/>
+        <stop offset="100%" stop-color="#f2c06a"/>
+      </radialGradient>
+      <linearGradient id="reflect" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f2b35a" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#f2b35a" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- stars -->
+    <g fill="#fbf3df">
+      <circle cx="120" cy="60" r="1.6" opacity="0.8"/>
+      <circle cx="330" cy="40" r="1.2" opacity="0.6"/>
+      <circle cx="520" cy="80" r="1.8" opacity="0.9"/>
+      <circle cx="800" cy="50" r="1.4" opacity="0.7"/>
+      <circle cx="860" cy="250" r="1.6" opacity="0.7"/>
+      <circle cx="40" cy="300" r="1.2" opacity="0.6"/>
+      <circle cx="250" cy="470" r="1.3" opacity="0.5"/>
+      <circle cx="610" cy="300" r="1.1" opacity="0.6"/>
+      <circle cx="170" cy="200" r="1.2" opacity="0.5"/>
+      <circle cx="470" cy="210" r="1.0" opacity="0.5"/>
+      <circle cx="880" cy="420" r="1.2" opacity="0.5"/>
+      <circle cx="30" cy="520" r="1.0" opacity="0.4"/>
+    </g>
+
+    <!-- moon and glow -->
+    <circle cx="730" cy="560" r="170" fill="url(#moonGlow)"/>
+    <circle cx="730" cy="560" r="88" fill="url(#moonDisc)"/>
+
+    <!-- sea -->
+    <rect x="0" y="720" width="900" height="480" fill="#0b2044" opacity="0.0"/>
+
+    <!-- moon reflection on water -->
+    <g fill="#f2b35a">
+      <rect x="690" y="730" width="80" height="6" opacity="0.35"/>
+      <rect x="675" y="752" width="110" height="5" opacity="0.28"/>
+      <rect x="700" y="776" width="60" height="4" opacity="0.22"/>
+      <rect x="660" y="798" width="140" height="4" opacity="0.16"/>
+    </g>
+
+    <!-- radio waves from antenna -->
+    <g fill="none" stroke="#f2b35a" stroke-linecap="round">
+      <path d="M404 561 A60 60 0 0 1 496 561" stroke-width="3" opacity="0.8"/>
+      <path d="M373 536 A100 100 0 0 1 527 536" stroke-width="2.5" opacity="0.5"/>
+      <path d="M335 504 A150 150 0 0 1 565 504" stroke-width="2" opacity="0.28"/>
+      <path d="M296 472 A200 200 0 0 1 604 472" stroke-width="1.5" opacity="0.14"/>
+    </g>
+
+    <!-- ferry silhouette -->
+    <g>
+      <!-- antenna -->
+      <rect x="448" y="596" width="4" height="36" fill="#050b18"/>
+      <circle cx="450" cy="594" r="5" fill="#f2b35a"/>
+      <!-- upper deck -->
+      <rect x="410" y="630" width="90" height="28" fill="#050b18"/>
+      <!-- main superstructure -->
+      <rect x="340" y="658" width="230" height="34" fill="#050b18"/>
+      <!-- funnel -->
+      <rect x="430" y="612" width="24" height="18" fill="#050b18"/>
+      <!-- hull -->
+      <path d="M318 692 L592 692 L570 720 L346 720 Z" fill="#050b18"/>
+      <!-- lit windows -->
+      <g fill="#f2b35a">
+        <rect x="420" y="640" width="8" height="8"/>
+        <rect x="434" y="640" width="8" height="8"/>
+        <rect x="448" y="640" width="8" height="8"/>
+        <rect x="462" y="640" width="8" height="8"/>
+        <rect x="476" y="640" width="8" height="8"/>
+        <rect x="360" y="668" width="10" height="9"/>
+        <rect x="380" y="668" width="10" height="9"/>
+        <rect x="400" y="668" width="10" height="9"/>
+        <rect x="420" y="668" width="10" height="9"/>
+        <rect x="440" y="668" width="10" height="9"/>
+        <rect x="460" y="668" width="10" height="9"/>
+        <rect x="480" y="668" width="10" height="9"/>
+        <rect x="500" y="668" width="10" height="9"/>
+        <rect x="520" y="668" width="10" height="9"/>
+        <rect x="540" y="668" width="10" height="9"/>
+      </g>
+      <!-- deck light reflection -->
+      <rect x="350" y="722" width="220" height="3" fill="#f2b35a" opacity="0.5"/>
+    </g>
+
+    <!-- waves -->
+    <g fill="none" stroke="#f2b35a" stroke-width="2" stroke-linecap="round">
+      <path d="M40 740 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" opacity="0.3"/>
+      <path d="M90 770 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" opacity="0.2"/>
+      <path d="M30 800 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" opacity="0.14"/>
+    </g>
+
+    <!-- bottom panel shading for legibility -->
+    <rect x="0" y="820" width="900" height="380" fill="#040914" opacity="0.45"/>
+    <rect x="0" y="1160" width="900" height="40" fill="#040914" opacity="0.4"/>
+  </svg>
+
+  <h1 class="title">Night Ferry Radio</h1>
+  <p class="sub">A live radio show on the last boat of the year</p>
+
+  <div class="rule"></div>
+  <p class="date">30 December</p>
+  <p class="time">18:40 from Pier 3</p>
+  <p class="tickets">Tickets 450</p>
+  <p class="url">nightferry.example</p>
+
+</div>
+</body>
+</html>
