@@ -28,7 +28,8 @@ One [brief](briefs/poster.md), two models, three runs each, with and without [a 
 
 - **A tie, so no sign that the list helps.** Six pairs and one person cannot show a small difference either way.
 - **Two pairs were not a fair fight.** Haiku cut off its own title in run 3 without the list, and let two lines overlap in run 1 with it. Without those two pairs it is still a tie, 2 to 2.
-- **The list made the posters look alike.** All three Haiku posters made with it have no picture at all.
+- **The list changed what Haiku drew.** All three posters made with it are text only. All three without it show a boat under a night sky. Opus drew a picture every time.
+- **The list leaves a visible style.** Someone who knows the list may guess which side used it, so this was less blind than it sounds.
 - Gemini was planned but its free quota ran out, so Haiku took its place before anyone had seen a Haiku poster.
 - `poster.mjs` saves the pictures and lists every text it finds. It reports three Opus titles as missing because they are drawn as shapes. They are visible.
 
@@ -55,5 +56,7 @@ python3 library/exam/run.py 4 drawer-opus-skill-4      # writes runs/drawer-opus
 python3 -m http.server 8790 --bind 127.0.0.1 -d library &
 bash library/exam/grade.sh drawer-opus-skill-4
 ```
+
+The posters use the same `run.py`, for example `poster-haiku-skill-4`. The first lines of `poster.mjs` say how to save the pictures.
 
 `control/` holds a drawer that should pass, one that should not, and the untouched card. Grade those first after any change to `grade.mjs`.
