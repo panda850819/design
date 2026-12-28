@@ -1,6 +1,31 @@
 # design
 
-An agent skill that designs web UI. It reads your request and your current site, then offers 3–5 design options. You pick one. The skill builds it and checks the result in a real browser.
+A library of interface details you can touch, tests of the skills behind them, and an agent skill that designs web UI.
+
+[![Design Library: eight books on a shelf, one for each detail](library/cover.jpg)](https://pdzeng-design.pages.dev/)
+
+**[Open the Design Library](https://pdzeng-design.pages.dev/)**
+
+| | What it is |
+|---|---|
+| [Gallery](https://pdzeng-design.pages.dev/) | Eight small details, such as a drawer, a rolling number and a place card. Each has a before and an after, how it works, when to use it, and the skill behind it. |
+| [Tune](https://pdzeng-design.pages.dev/#tune) | The same content every time. Drag one value, such as size, distance or contrast, and watch where it starts to work. |
+| [Posters](https://pdzeng-design.pages.dev/#posters) | Six pairs of posters. In each pair, one was made with a list of things to leave out. Pick the better one, then see which it was. |
+| [Tests](library/exam/README.md) | Do the skills help? Models built the same thing with and without them. A program tried to break the results, and a person picked the posters blind. |
+| [Design skill](#the-design-skill) | Reads your request and your site, offers 3–5 options, builds the one you pick, and checks it in a real browser. |
+
+To run the library on your own computer:
+
+```sh
+git clone https://github.com/panda850819/design
+python3 -m http.server 8790 --bind 127.0.0.1 -d design/library
+```
+
+Then open <http://localhost:8790/>.
+
+## The design skill
+
+It reads your request and your current site, then offers 3–5 design options. You pick one. The skill builds it and checks the result in a real browser.
 
 | Before | After |
 |---|---|
@@ -8,7 +33,7 @@ An agent skill that designs web UI. It reads your request and your current site,
 
 The request was "make the hero feel more crafted, with one memorable motion, keep the site light." The skill added no dependencies. Read [how the Lin Studio hero was made](examples/lin-studio-hero/README.md).
 
-## Install
+### Install
 
 For Claude Code, clone the repo into your skills folder:
 
@@ -18,7 +43,7 @@ git clone https://github.com/panda850819/design ~/.claude/skills/design
 
 For another agent that reads `SKILL.md` folders, clone it into the folder where that agent loads skills. The agent needs a browser that it can drive: open pages, take screenshots, and run scripts. Without one, the options and verify steps cannot pass.
 
-## Ask for a design change
+### Ask for a design change
 
 Use plain words. These requests trigger the skill:
 
@@ -28,7 +53,7 @@ Use plain words. These requests trigger the skill:
 - "This page is too busy and feels AI-generated, clean it up."
 - "Review this page's design." The skill reports problems and edits nothing.
 
-## What the skill does
+### What the skill does
 
 1. **Route.** It picks a path: Component, Restyle, New, or Review. The path decides which steps run and when the skill waits for you.
 2. **Brief.** It screenshots the page and lists the 5 biggest hierarchy and density problems. It writes down who the page is for, what they decide there, and what information the page holds. It also reads your tokens, fonts, installed packages, and rules (`AGENTS.md`, `DESIGN.md`), and follows your CTAs to where they lead.
@@ -38,14 +63,14 @@ Use plain words. These requests trigger the skill:
 
 When a gate fails, the skill goes back to the step that caused the failure. After two failed loops on the same gate, it asks you. [SKILL.md](SKILL.md) has the full rules for each step.
 
-## What is in the catalog
+### What is in the catalog
 
 - **4 styles.** [Editorial warm](catalog/styles/editorial-warm.md), [Quiet ink](catalog/styles/quiet-ink.md), [Numbers forward](catalog/styles/numbers-forward.md), and [Expressive WebGL](catalog/styles/expressive-webgl.md).
 - **19 products.** 4 patterns from the examples, 14 [Componentry](https://componentry.dev/) components, and the [Square UI](https://square.lndevui.com/) templates. Each card lists the stack, the dependencies, and what the product pairs with.
 
 When nothing in the catalog fits, the skill looks in the [galleries](catalog/galleries.md) of sites, apps, motion, brands, fonts, and icons.
 
-## Examples
+### Examples
 
 Each example has before and after screenshots and lists what the verify step caught.
 
@@ -54,21 +79,7 @@ Each example has before and after screenshots and lists what the verify step cau
 - [Case cards: ink fill](examples/cases-ink-fill/README.md): a Next.js site, run by a small model.
 - [Case cards: before → after roll](examples/cases-before-after/README.md): the same site and request, run by a large model.
 
-## Design Library
-
-[`library/`](library/index.html) is a page of eight small interface details you can touch. Each one has a before and an after, how it works, when to use it, and the skill behind it. Two of them also carry a [test](library/exam/README.md): models built the same thing with and without the skill, and a program tried to break every answer.
-
-The Tune page keeps the content the same and lets you drag one value at a time: what to take away, size, distance, tap area, line height and contrast.
-
-The Posters page shows six pairs made by the same model, one of them with a list of things to leave out. Pick the better one, then see which it was.
-
-```sh
-python3 -m http.server 8790 --bind 127.0.0.1 -d library
-```
-
-Then open <http://localhost:8790/>.
-
-## Works with other skills
+### Works with other skills
 
 Other design skills can help with specific steps. All of them are optional. [references/skills.md](references/skills.md) shows where each one fits: [impeccable](https://github.com/pbakaus/impeccable), [emilkowalski/skills](https://github.com/emilkowalski/skills), [ibelick/skills](https://github.com/ibelick/skills), and Anthropic's `design` plugin.
 
